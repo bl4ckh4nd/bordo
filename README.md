@@ -13,6 +13,35 @@ and reminders. Keep working offline and sync when you reconnect. Share
 individual notes with an editor or viewer, and use version history to recover
 earlier edits.
 
+<p align="center">
+  <img src=".github/assets/bordo-notes-light.png" alt="Bordo notes overview with pinned notes, checklists and tags" width="900">
+</p>
+
+<details>
+<summary>More screenshots and short clips</summary>
+
+<p align="center">
+  <img src=".github/assets/bordo-editor-dark.png" alt="A travel note open in the editor in dark mode" width="900">
+</p>
+
+<p align="center">
+  <img src=".github/assets/bordo-phone.png" alt="Bordo on a phone in light and dark mode" width="520">
+</p>
+
+Create a note, start a checklist with `/` and add a tag:
+
+<p align="center">
+  <img src=".github/assets/bordo-create-note.gif" alt="Creating a note with a checklist and a tag" width="880">
+</p>
+
+Search notes and filter by tag:
+
+<p align="center">
+  <img src=".github/assets/bordo-search-tags.gif" alt="Searching notes, filtering by a tag and opening a note in dark mode" width="880">
+</p>
+
+</details>
+
 ## Get started
 
 - **Web and server.** [Host Bordo with Docker Compose](docs/hosting.md).
