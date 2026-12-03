@@ -83,9 +83,6 @@ function requested(iso: string) {
   return `Requested ${format(date, "MMM d")}`;
 }
 
-const count = (n: number, one: string, many = `${one}s`) =>
-  `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
-
 /** How a person signs in and what they have for a second step, as badges. */
 function SignInBadges({
   kind,
@@ -332,7 +329,7 @@ export function PeopleTab({ hidden }: { hidden?: boolean }) {
           <span className="flex-1 text-meta text-muted-foreground tabular-nums max-md:order-last max-md:basis-full">
             {stats.data &&
               // The footer already counts people.
-              `${count(stats.data.totalNotes, "note")} · ${count(stats.data.totalTags, "tag")}`}
+              `${plural(stats.data.totalNotes, "note")} · ${plural(stats.data.totalTags, "tag")}`}
           </span>
           <Button onClick={() => setAdding(true)}>
             <UserPlus aria-hidden />
