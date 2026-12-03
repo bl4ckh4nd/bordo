@@ -46,7 +46,7 @@ export default function AppError({
         illustration="broken"
         code={`Error ${id}`}
         title="Something went wrong"
-        text="An unexpected error occurred. Reloading the page usually fixes it. Your saved notes are safe."
+        text="Reload the page to try again. Your saved notes are safe."
         actions={
           <>
             <Button

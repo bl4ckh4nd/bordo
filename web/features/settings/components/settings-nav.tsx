@@ -23,7 +23,7 @@ const SECTIONS = [
   { id: "token", label: "API token", icon: KeyRound },
   { id: "data", label: "Import and export", icon: HardDriveDownload },
   { id: "password", label: "Password", icon: Lock },
-  { id: "security", label: "Security", icon: ShieldCheck, isNew: true },
+  { id: "security", label: "Security", icon: ShieldCheck },
   { id: "delete-account", label: "Delete account", icon: Trash2 },
   { id: "about", label: "About", icon: Info },
 ] as const;
@@ -115,11 +115,6 @@ export function SettingsNav() {
         >
           <section.icon aria-hidden />
           {section.label}
-          {"isNew" in section && (
-            <span className="ml-auto rounded-pill bg-warn px-1.5 py-px font-bold text-[10px] text-warn-foreground uppercase tracking-[.04em] max-md:hidden">
-              New
-            </span>
-          )}
         </a>
       ))}
     </nav>

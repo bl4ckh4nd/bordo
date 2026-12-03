@@ -370,7 +370,7 @@ export function RenamePasskeyDialog({
       open={!!passkey}
       onOpenChange={(next) => !next && !rename.isPending && onClose()}
     >
-      <DialogContent>
+      <DialogContent aria-describedby={undefined}>
         <form
           className="contents"
           onSubmit={(e) => {
@@ -382,9 +382,6 @@ export function RenamePasskeyDialog({
         >
           <DialogHeader>
             <DialogTitle>Rename passkey</DialogTitle>
-            <DialogDescription>
-              Give it a name so you can tell your devices apart.
-            </DialogDescription>
           </DialogHeader>
           <DialogBody>
             <Field label="Name" error={error}>

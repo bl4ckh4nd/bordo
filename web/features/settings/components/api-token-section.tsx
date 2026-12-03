@@ -182,11 +182,6 @@ function AccountApiTokenSection({ userId }: { userId: string }) {
                 Anyone with this token can read your notes. If it leaks,
                 regenerate it.
               </FieldDescription>
-              {freshToken && (
-                <FieldDescription>
-                  Copy the token now. Anchor shows it when it is generated.
-                </FieldDescription>
-              )}
             </>
           ) : (
             <RowText
@@ -209,10 +204,7 @@ function AccountApiTokenSection({ userId }: { userId: string }) {
         </Row>
       ) : (
         <Row>
-          <RowText
-            title="No token"
-            text="Generate one when an app asks for it."
-          />
+          <RowText title="No token" />
           <Button
             id={generateButtonId}
             variant="secondary"

@@ -112,7 +112,7 @@ internal fun AccountSettings(
     }
 
     LaunchedEffect(session) { loadProfile() }
-    AccountSection("Appearance", "Choose how Anchor looks.") {
+    AccountSection("Appearance") {
         Segmented(
             AnchorAppearance.entries, appearance, AnchorAppearance::label, onAppearance,
             enabled = appearance != null, icon = { themeIcon(it) },

@@ -185,10 +185,7 @@ export function SingleSignOn({ isHidden = false }: { isHidden?: boolean }) {
           <>
             <Row className="grid gap-3.5">
               <div className="grid grid-cols-2 items-start gap-3.5 max-md:grid-cols-1">
-                <Field
-                  label="Provider name"
-                  help="Shown on the sign-in button."
-                >
+                <Field label="Provider name">
                   <Input
                     value={form.providerName}
                     readOnly={locked}
@@ -315,11 +312,7 @@ export function SingleSignOn({ isHidden = false }: { isHidden?: boolean }) {
                   }
                 />
                 <FieldDescription>
-                  Add this as the redirect URL in {providerName}. It’s based on{" "}
-                  <code className="rounded-[5px] bg-foreground/7 px-1.25 py-px font-mono text-foreground text-small">
-                    APP_URL
-                  </code>
-                  .
+                  Add this as the redirect URL in {providerName}.
                 </FieldDescription>
               </div>
             </Row>

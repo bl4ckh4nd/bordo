@@ -22,7 +22,6 @@ export function EditorSection() {
               Move checked items to the bottom
             </label>
           }
-          text="Checked items move below the unchecked ones."
           saved={<SaveStatus state={saveStatus} />}
         />
         <Switch

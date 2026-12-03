@@ -1,12 +1,17 @@
 "use client";
 
-import { Archive, ArchiveRestore, Lock, RotateCcw, Trash2 } from "lucide-react";
+import {
+  Archive,
+  ArchiveRestore,
+  Eye,
+  Lock,
+  RotateCcw,
+  Trash2,
+} from "lucide-react";
 import * as React from "react";
-import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useRovingFocus } from "@/lib/hooks/use-roving-focus";
 import { cn } from "@/lib/utils";
-import type { Person } from "./note-editor-content";
 
 type ReadOnlyBarProps =
   | {
@@ -16,7 +21,7 @@ type ReadOnlyBarProps =
       onDelete: () => void;
       restoring?: boolean;
     }
-  | { kind: "view"; sharedBy: Person }
+  | { kind: "view" }
   | { kind: "archived"; onUnarchive: () => void }
   | { kind: "refused" };
 
@@ -80,14 +85,9 @@ export function ReadOnlyBar(props: ReadOnlyBarProps & { nudge?: number }) {
       )}
       {props.kind === "view" && (
         <>
-          <Avatar
-            id={props.sharedBy.id}
-            name={props.sharedBy.name}
-            src={props.sharedBy.profileImage}
-            size="md"
-          />
+          {icon(<Eye />)}
           <span className="ro-msg">
-            <b>View only.</b> Shared by {props.sharedBy.name.split(" ")[0]}.
+            <b>View only.</b>
           </span>
         </>
       )}
@@ -95,7 +95,7 @@ export function ReadOnlyBar(props: ReadOnlyBarProps & { nudge?: number }) {
         <>
           {icon(<Archive />)}
           <span className="ro-msg">
-            <b>Archived.</b> It’s hidden from your notes list.
+            <b>Archived.</b>
           </span>
           <span className="ro-acts">
             <Button variant="quiet" onClick={props.onUnarchive}>

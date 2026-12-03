@@ -13,7 +13,7 @@ export default function GlobalError({ error }: { error: unknown }) {
       <ErrorScreen
         illustration="broken"
         title="Something went wrong"
-        text="An unexpected error occurred. Reloading the page usually fixes it. Your saved notes are safe."
+        text="Reload the page to try again. Your saved notes are safe."
         actions={
           <Button onClick={() => window.location.reload()}>
             <RotateCw aria-hidden />

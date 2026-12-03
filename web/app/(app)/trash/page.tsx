@@ -186,9 +186,7 @@ export default function TrashPage() {
           />
         )}
         {!isLoading && !loadFailed && !hasNotes && (
-          <EmptyState illustration="trash" title="Trash is empty">
-            {`Notes you delete stay here for ${TRASH_RETENTION_DAYS} days.`}
-          </EmptyState>
+          <EmptyState illustration="trash" title="Trash is empty" />
         )}
         {hasNotes && !list.visible.length && <NoSearchResults list={list} />}
         {list.visible.length > 0 && (

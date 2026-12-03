@@ -166,7 +166,7 @@ export default function LoginPage() {
 
   return (
     <>
-      <AuthHeading title="Welcome back" sub="Sign in to continue to Bordo." />
+      <AuthHeading title="Welcome back" />
       {oidc.data?.enabled && (
         <>
           <Button

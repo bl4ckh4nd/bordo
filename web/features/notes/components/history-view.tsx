@@ -253,18 +253,24 @@ export function HistoryView(props: HistoryViewProps) {
     <div className="hs-paper">
       {diff && (diff.added || diff.removed || diff.changed || titleChanged) ? (
         <div className="hs-legend">
-          <span className="lg add">
-            <span className="sg">+</span>
-            {diff.added} added
-          </span>
-          <span className="lg del">
-            <span className="sg">−</span>
-            {diff.removed} removed
-          </span>
-          <span className="lg chg">
-            <span className="sg">±</span>
-            {diff.changed + (titleChanged ? 1 : 0)} changed
-          </span>
+          {diff.added > 0 && (
+            <span className="lg add">
+              <span className="sg">+</span>
+              {diff.added} added
+            </span>
+          )}
+          {diff.removed > 0 && (
+            <span className="lg del">
+              <span className="sg">−</span>
+              {diff.removed} removed
+            </span>
+          )}
+          {diff.changed + (titleChanged ? 1 : 0) > 0 && (
+            <span className="lg chg">
+              <span className="sg">±</span>
+              {diff.changed + (titleChanged ? 1 : 0)} changed
+            </span>
+          )}
           <span className="vs">
             Compared with{" "}
             {comparedEntry
@@ -669,9 +675,7 @@ function VersionList({
           icon={<History />}
           title="No earlier versions yet"
           className="hs-none"
-        >
-          A version is kept each time the note changes, for 90 days.
-        </EmptyState>
+        />
       )}
     </>
   );

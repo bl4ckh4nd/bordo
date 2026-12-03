@@ -19,7 +19,6 @@ import {
   Dialog,
   DialogBody,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -76,15 +75,12 @@ export function ImportDialog({ open, onOpenChange }: ImportDialogProps) {
     <Dialog open={open} onOpenChange={close}>
       <DialogContent
         size="md"
+        aria-describedby={undefined}
         showClose={!importer.isRunning}
         onEscapeKeyDown={(e) => importer.isRunning && e.preventDefault()}
       >
         <DialogHeader>
           <DialogTitle>Import notes</DialogTitle>
-          <DialogDescription>
-            Import from an Anchor backup, a Google Keep export, or Markdown
-            files.
-          </DialogDescription>
         </DialogHeader>
         <DialogBody className="gap-3">
           {step === "pick" && (

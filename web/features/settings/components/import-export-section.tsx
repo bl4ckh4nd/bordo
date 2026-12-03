@@ -11,10 +11,7 @@ export function ImportExportSection() {
   return (
     <Section id="data" title="Import and export">
       <Row>
-        <RowText
-          title="Export"
-          text="Download all your notes as a backup, or to move them to another app."
-        />
+        <RowText title="Export" text="Download a backup of all your notes." />
         <ExportMenu />
       </Row>
       <Row>

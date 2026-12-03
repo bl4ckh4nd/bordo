@@ -279,11 +279,6 @@ internal fun ViewOptionsSheet(
             Segmented(listOf(false, true), sort.reversed, { if (it) labels[1] else labels[0] }, {
                 onSort(sortOf(sort.key, it))
             }, enabled = enabled)
-        } else {
-            Text(
-                "Custom order lets you drag notes.", Modifier.padding(top = 8.dp),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }
