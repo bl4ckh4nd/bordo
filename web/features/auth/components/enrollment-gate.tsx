@@ -139,7 +139,7 @@ export function EnrollmentGate({
     <>
       <AuthHeading
         title="Your admin requires two‑factor"
-        sub="Add a second step to keep using Anchor. It takes about a minute."
+        sub="Add a second step to keep using Bordo."
       />
       {notice && <AuthMessage>{notice}</AuthMessage>}
       {!canTotp && !canPasskey && (

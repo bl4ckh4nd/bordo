@@ -15,6 +15,9 @@ import { Row, RowText, Section } from "./settings-blocks";
 export function PasswordSection() {
   const user = useAuthStore((s) => s.user);
   const oidc = useOidcConfig();
+  const [open, setOpen] = React.useState(false);
+  // Return focus to the button after the form closes.
+  const [closed, setClosed] = React.useState(false);
   const [currentPassword, setCurrentPassword] = React.useState("");
   const [newPassword, setNewPassword] = React.useState("");
   const [currentPasswordError, setCurrentPasswordError] = React.useState<
@@ -30,6 +33,8 @@ export function PasswordSection() {
     onSuccess: () => {
       setCurrentPassword("");
       setNewPassword("");
+      setOpen(false);
+      setClosed(true);
       toast.success("Password changed");
     },
     onError: (e: Error) => {
@@ -65,6 +70,32 @@ export function PasswordSection() {
     );
   }
 
+  if (!open) {
+    return (
+      <Section id="password" title="Password">
+        <Row>
+          <Button
+            variant="secondary"
+            autoFocus={closed}
+            onClick={() => setOpen(true)}
+          >
+            Change password
+          </Button>
+        </Row>
+      </Section>
+    );
+  }
+
+  const close = () => {
+    setOpen(false);
+    setClosed(true);
+    setCurrentPassword("");
+    setNewPassword("");
+    setCurrentPasswordError(null);
+    setNewPasswordError(null);
+    setFormError(null);
+  };
+
   return (
     <Section id="password" title="Password">
       <Row className="block">
@@ -81,6 +112,7 @@ export function PasswordSection() {
           <div className="grid grid-cols-2 items-start gap-3.5 max-md:grid-cols-1">
             <Field label="Current password" error={currentPasswordError}>
               <PasswordInput
+                autoFocus
                 value={currentPassword}
                 autoComplete="current-password"
                 onChange={(e) => {
@@ -105,13 +137,21 @@ export function PasswordSection() {
             </Field>
           </div>
           {formError && <FormAlert>{formError}</FormAlert>}
-          <div>
+          <div className="flex gap-2">
             <Button
               type="submit"
               disabled={!currentPassword || newPassword.length < 8}
               busy={passwordChange.isPending && "Changing password…"}
             >
               Change password
+            </Button>
+            <Button
+              type="button"
+              variant="quiet"
+              disabled={passwordChange.isPending}
+              onClick={close}
+            >
+              Cancel
             </Button>
           </div>
         </form>

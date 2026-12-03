@@ -94,7 +94,7 @@ internal fun AuthenticatorSettings(api: AnchorApi, session: AnchorSession, onClo
     // Recovery codes must be acknowledged before leaving, as on the web.
     SystemBackHandler(savedCodes == null && !busy, onClose)
     StackedScreen(
-        "Two-factor authentication", onClose, backLabel = "Back to notes", backEnabled = savedCodes == null && !busy,
+        "Two-factor authentication", onClose, backLabel = "Back to settings", backEnabled = savedCodes == null && !busy,
     ) {
         if (message.isNotEmpty()) {
             AnchorBanner(message, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, tone = BannerTone.Info)

@@ -191,7 +191,7 @@ export function formatRecoveryCode(input: string): string {
 
 export function recoveryCodesFile(codes: readonly string[]): string {
   return [
-    "Anchor recovery codes",
+    "Bordo recovery codes",
     "",
     "Each code works once. Keep them somewhere safe.",
     "",

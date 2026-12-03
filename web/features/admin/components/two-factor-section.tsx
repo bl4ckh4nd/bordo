@@ -30,26 +30,19 @@ function Coverage({
   providerName,
 }: {
   settings: TwoFactorSettings;
-  providerName: string;
+  /** Set only while single sign-on is on. */
+  providerName: string | null;
 }) {
   const { covered, total } = settings.coverage;
   const required = settings.policy !== "optional";
   const percent = total ? Math.round((covered / total) * 100) : 0;
-  const missing = total - covered;
   return (
     <div className={`${cardClass} grid gap-3 p-4`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <b className="font-semibold text-ui">
-          {required
-            ? `${covered} of ${plural(total, "person", "people")} ${covered === 1 && total === 1 ? "is" : "are"} covered`
-            : `${covered} of ${plural(total, "person", "people")} ${total === 1 ? "has" : "have"} two-factor on`}
-        </b>
-        {required && missing > 0 && (
-          <span className="text-meta text-muted-foreground">
-            {missing} still {missing === 1 ? "needs" : "need"} to set it up
-          </span>
-        )}
-      </div>
+      <b className="font-semibold text-ui">
+        {required
+          ? `${covered} of ${plural(total, "person", "people")} ${covered === 1 && total === 1 ? "is" : "are"} covered`
+          : `${covered} of ${plural(total, "person", "people")} ${total === 1 ? "has" : "have"} two-factor on`}
+      </b>
       <div
         role="progressbar"
         aria-label="People with two-factor"
@@ -64,8 +57,9 @@ function Coverage({
         />
       </div>
       <LockNote>
-        People who sign in with {providerName} are not asked. Your provider
-        handles their second step. API tokens are not affected.
+        {providerName &&
+          `People who sign in with ${providerName} are not asked. Your provider handles their second step. `}
+        API tokens are not affected.
       </LockNote>
     </div>
   );
@@ -112,15 +106,8 @@ export function TwoFactorSection() {
   return (
     <section className="grid gap-2.5">
       <SectionHeader
-        title={
-          <>
-            Two-factor authentication
-            <span className="rounded-pill bg-warn px-1.5 py-px font-bold text-[10px] text-warn-foreground uppercase tracking-[.04em]">
-              New
-            </span>
-          </>
-        }
-        description="Choose who has to use a second step when signing in with a password."
+        title="Two-factor authentication"
+        description="Applies to password sign-ins."
         saved={<SaveStatus state={saveState} />}
       />
       {locked && (
@@ -196,7 +183,11 @@ export function TwoFactorSection() {
           {settings.coverage.total > 0 && (
             <Coverage
               settings={settings}
-              providerName={oidc.data?.providerName || "your provider"}
+              providerName={
+                oidc.data?.enabled
+                  ? oidc.data.providerName || "your provider"
+                  : null
+              }
             />
           )}
         </>

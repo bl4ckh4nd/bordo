@@ -55,6 +55,7 @@ import { cn, firstName, plural } from "@/lib/utils";
 import {
   approveUser,
   deleteUser,
+  getAdminStats,
   getOidcSettings,
   getPendingUsers,
   getUsers,
@@ -82,22 +83,27 @@ function requested(iso: string) {
   return `Requested ${format(date, "MMM d")}`;
 }
 
-/** What a person has for a second step, as badges. */
-function TwoFactorBadges({
+/** How a person signs in and what they have for a second step, as badges. */
+function SignInBadges({
   kind,
   hasPassword,
+  viaProvider,
   providerName,
 }: {
   kind?: TwoFactorKind;
   hasPassword?: boolean;
+  viaProvider: boolean;
   providerName: string;
 }) {
-  // Their provider handles it.
-  if (hasPassword === false) return <Badge>{providerName}</Badge>;
-  if (!kind) return null;
-  if (kind === "none") return <Badge tone="warn">No 2FA</Badge>;
+  const provider = (viaProvider || hasPassword === false) && (
+    <Badge>{providerName}</Badge>
+  );
+  // Without a password, their provider handles the second step.
+  if (hasPassword === false || !kind) return provider;
   return (
     <>
+      {provider}
+      {kind === "none" && <Badge tone="warn">No 2FA</Badge>}
       {(kind === "totp" || kind === "both") && <Badge tone="ok">2FA</Badge>}
       {(kind === "passkey" || kind === "both") && (
         <Badge tone="ok">Passkey</Badge>
@@ -158,6 +164,11 @@ export function PeopleTab({ hidden }: { hidden?: boolean }) {
     queryFn: getPendingUsers,
   });
   const pendingRetry = useRetry(pending.refetch);
+  const stats = useQuery({
+    queryKey: adminKeys.stats,
+    queryFn: getAdminStats,
+  });
+  const statsRetry = useRetry(stats.refetch);
   const [searched, setSearched] = React.useState("");
   React.useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -247,6 +258,13 @@ export function PeopleTab({ hidden }: { hidden?: boolean }) {
 
   return (
     <div hidden={hidden} className="grid gap-3.5">
+      {((stats.isError && !stats.data) || statsRetry.isRetrying) && (
+        <LoadFailedRow
+          message="Couldn’t load the counts."
+          onRetry={statsRetry.retry}
+          isRetrying={statsRetry.isRetrying}
+        />
+      )}
       {((pending.isError && !pending.data) || pendingRetry.isRetrying) && (
         <LoadFailedRow
           message="Couldn’t load who’s waiting for approval."
@@ -308,7 +326,15 @@ export function PeopleTab({ hidden }: { hidden?: boolean }) {
             onChange={(e) => setQuery(e.target.value)}
             boxClassName="h-9 w-65 bg-background shadow-none focus-within:w-70 max-md:w-auto max-md:flex-1 transition-[width,box-shadow]"
           />
-          <span className="flex-1 max-md:hidden" />
+          <span className="flex-1 text-meta text-muted-foreground tabular-nums max-md:order-last max-md:basis-full">
+            {stats.data &&
+              // Instance totals; the table footer counts only what the search shows.
+              [
+                plural(stats.data.totalUsers, "person", "people"),
+                plural(stats.data.totalNotes, "note"),
+                plural(stats.data.totalTags, "tag"),
+              ].join(" · ")}
+          </span>
           <Button onClick={() => setAdding(true)}>
             <UserPlus aria-hidden />
             Add person
@@ -329,7 +355,6 @@ export function PeopleTab({ hidden }: { hidden?: boolean }) {
               <tr>
                 <TableHead>Person</TableHead>
                 <TableHead>Role</TableHead>
-                <TableHead>Signs in with</TableHead>
                 <TableHead className="text-right">Notes</TableHead>
                 <TableHead className="text-right">Tags</TableHead>
                 <TableHead>Joined</TableHead>
@@ -348,23 +373,19 @@ export function PeopleTab({ hidden }: { hidden?: boolean }) {
                     </TableCell>
                     <TableCell>
                       <span className="flex flex-wrap items-center gap-1.5">
-                        {user.isAdmin ? (
+                        {user.isAdmin && (
                           <Badge tone="ink">
                             <ShieldCheck aria-hidden />
                             Admin
                           </Badge>
-                        ) : (
-                          <span className="text-muted-foreground">Member</span>
                         )}
-                        <TwoFactorBadges
+                        <SignInBadges
                           kind={user.twoFactor}
                           hasPassword={user.hasPassword}
+                          viaProvider={user.authMethod === "oidc"}
                           providerName={providerName}
                         />
                       </span>
-                    </TableCell>
-                    <TableCell dim>
-                      {user.authMethod === "oidc" ? providerName : "Password"}
                     </TableCell>
                     <TableCell numeric>{user._count?.notes ?? 0}</TableCell>
                     <TableCell numeric>{user._count?.tags ?? 0}</TableCell>

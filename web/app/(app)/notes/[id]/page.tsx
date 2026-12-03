@@ -199,7 +199,7 @@ function NoteEditor({
   ) : saveRefused ? (
     <ReadOnlyBar kind="refused" nudge={nudge} />
   ) : isViewer && note?.sharedBy ? (
-    <ReadOnlyBar kind="view" nudge={nudge} sharedBy={note.sharedBy} />
+    <ReadOnlyBar kind="view" nudge={nudge} />
   ) : editor.isArchived ? (
     <ReadOnlyBar kind="archived" onUnarchive={actions.unarchive} />
   ) : null;

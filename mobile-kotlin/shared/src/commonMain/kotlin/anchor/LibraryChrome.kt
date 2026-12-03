@@ -279,11 +279,6 @@ internal fun ViewOptionsSheet(
             Segmented(listOf(false, true), sort.reversed, { if (it) labels[1] else labels[0] }, {
                 onSort(sortOf(sort.key, it))
             }, enabled = enabled)
-        } else {
-            Text(
-                "Custom order lets you drag notes.", Modifier.padding(top = 8.dp),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }
@@ -295,14 +290,8 @@ internal fun AccountSheet(
     detail: String,
     color: Color,
     server: String,
-    appearance: AnchorAppearance?,
-    sync: SyncState,
     enabled: Boolean,
-    onAppearance: (AnchorAppearance) -> Unit,
     onSettings: () -> Unit,
-    onTwoFactor: () -> Unit,
-    onServerHeaders: () -> Unit,
-    onSync: () -> Unit,
     onSignOut: () -> Unit,
     onClose: () -> Unit,
 ) {
@@ -322,21 +311,6 @@ internal fun AccountSheet(
         }
         Box(Modifier.height(8.dp))
         MenuRow("Settings", onSettings, icon = AnchorIcons.Settings, enabled = enabled)
-        MenuRow("Two-factor authentication", onTwoFactor, icon = AnchorIcons.ShieldCheck, enabled = enabled)
-        MenuRow("Server headers", onServerHeaders, icon = AnchorIcons.Server, enabled = enabled)
-        MenuRow(
-            "Sync notes", onSync, icon = AnchorIcons.RefreshCw, enabled = enabled,
-            detail = when (sync) {
-                SyncState.Synced -> "Synced"
-                SyncState.Syncing -> "Syncing…"
-                SyncState.Offline -> "Offline"
-            },
-        )
-        SectionLabel("Theme", Modifier.padding(top = 12.dp))
-        Segmented(
-            AnchorAppearance.entries, appearance, AnchorAppearance::label, onAppearance, enabled = appearance != null,
-            icon = { themeIcon(it) },
-        )
         MenuDivider()
         MenuRow("Sign out", onSignOut, icon = AnchorIcons.LogOut, danger = true, enabled = enabled)
     }

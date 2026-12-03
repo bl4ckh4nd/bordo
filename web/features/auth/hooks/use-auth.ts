@@ -138,7 +138,7 @@ export function useRegister() {
       // A pending account gets no tokens, and a person who has to set up
       // two-factor gets them once they have.
       if (outcome.kind === "signedIn")
-        startSession(outcome.session, "Welcome to Anchor");
+        startSession(outcome.session, "Welcome to Bordo");
     },
   });
 }

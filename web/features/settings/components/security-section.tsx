@@ -317,18 +317,14 @@ function SecurityBody() {
                   </div>
                 </Row>
               ))}
-              <Row>
-                <span className="min-w-50 flex-1 text-meta text-muted-foreground">
-                  Passkeys are stored by your browser or password manager, not
-                  by Anchor.
-                </span>
-                {canAddPasskey && (
+              {canAddPasskey && (
+                <Row>
                   <Button variant="secondary" onClick={() => setAdding(true)}>
                     <Plus aria-hidden />
                     Add a passkey
                   </Button>
-                )}
-              </Row>
+                </Row>
+              )}
             </>
           )}
           {!canAddPasskey && (

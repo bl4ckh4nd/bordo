@@ -58,7 +58,6 @@ export function SignInTab({ hidden }: { hidden?: boolean }) {
       <section className="grid gap-2.5">
         <SectionHeader
           title="Who can sign up"
-          description="Choose who can create an account."
           saved={<SaveStatus state={registrationSaveState} />}
         />
         {locked && (

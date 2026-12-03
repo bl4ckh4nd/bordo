@@ -153,9 +153,6 @@ export default function ArchivePage() {
           )
         }
       >
-        <p className="m-0 -mt-2 mb-1 text-muted-foreground text-ui">
-          Archived notes are hidden from your notes list.
-        </p>
         <NotesBoardSkeleton loading={isLoading} />
         {loadFailed && (
           <LoadFailedState

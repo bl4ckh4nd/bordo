@@ -184,7 +184,7 @@ function AccountApiTokenSection({ userId }: { userId: string }) {
               </FieldDescription>
               {freshToken && (
                 <FieldDescription>
-                  Copy the token now. Anchor shows it when it is generated.
+                  Copy the token now. Bordo shows it only once.
                 </FieldDescription>
               )}
             </>
@@ -209,10 +209,7 @@ function AccountApiTokenSection({ userId }: { userId: string }) {
         </Row>
       ) : (
         <Row>
-          <RowText
-            title="No token"
-            text="Generate one when an app asks for it."
-          />
+          <RowText title="No token" />
           <Button
             id={generateButtonId}
             variant="secondary"

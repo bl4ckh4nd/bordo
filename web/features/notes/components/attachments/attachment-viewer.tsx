@@ -166,10 +166,10 @@ export function Viewer({
                 <ChevronRight aria-hidden />
               </button>
             </div>
-            <div className="vw-hint">
-              <span className="dk">← → to move · Esc to close</span>
-              <span className="ph">Swipe to move</span>
-            </div>
+            <p className="vw-hint">Swipe to move</p>
+            <span className="sr-only">
+              Left and right arrows move between pictures.
+            </span>
           </DialogPrimitive.Content>
         )}
       </DialogPrimitive.Portal>

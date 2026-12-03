@@ -149,23 +149,26 @@ function ReminderPicker({
         )}
       </div>
 
-      <div
-        data-slot="picker-group"
-        className={cn(
-          groupClass,
-          "grid gap-0.5 px-3 pt-3.5 pb-3 text-center [&>*+*]:border-t-0",
-        )}
-        aria-live="polite"
-      >
-        <RollingText
-          text={summary.headline}
-          className={cn("text-heading", summary.past && "text-destructive")}
-        />
-        <RollingText
-          text={summary.caption}
-          className="text-meta text-muted-foreground"
-        />
-      </div>
+      {/* A preset row already shows its time; summarise only what the rows don't. */}
+      {(choice === "custom" || repeat !== "none" || summary.past) && (
+        <div
+          data-slot="picker-group"
+          className={cn(
+            groupClass,
+            "grid gap-0.5 px-3 pt-3.5 pb-3 text-center [&>*+*]:border-t-0",
+          )}
+          aria-live="polite"
+        >
+          <RollingText
+            text={summary.headline}
+            className={cn("text-heading", summary.past && "text-destructive")}
+          />
+          <RollingText
+            text={summary.caption}
+            className="text-meta text-muted-foreground"
+          />
+        </div>
+      )}
 
       <div
         ref={whenChoices.ref}

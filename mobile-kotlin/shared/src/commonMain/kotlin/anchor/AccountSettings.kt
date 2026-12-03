@@ -55,6 +55,8 @@ internal fun AccountSettings(
     onNoteTextSize: (NoteTextSize) -> Unit,
     sortChecklistItems: Boolean,
     onSortChecklistItems: (Boolean) -> Unit,
+    onTwoFactor: () -> Unit,
+    onServerHeaders: () -> Unit,
     onDelete: suspend (String?) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -62,6 +64,7 @@ internal fun AccountSettings(
     var name by remember { mutableStateOf("") }
     var currentPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
+    var passwordOpen by remember { mutableStateOf(false) }
     var deletionOpen by remember { mutableStateOf(false) }
     var deletionPassword by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -112,7 +115,7 @@ internal fun AccountSettings(
     }
 
     LaunchedEffect(session) { loadProfile() }
-    AccountSection("Appearance", "Choose how Anchor looks.") {
+    AccountSection("Appearance") {
         Segmented(
             AnchorAppearance.entries, appearance, AnchorAppearance::label, onAppearance,
             enabled = appearance != null, icon = { themeIcon(it) },
@@ -129,6 +132,11 @@ internal fun AccountSettings(
         AccountOptions("Text size", NoteTextSize.entries, noteTextSize, appearance != null, NoteTextSize::label, onNoteTextSize)
         AccountSwitch("Move checked items to the bottom", sortChecklistItems, appearance != null, onSortChecklistItems)
         AccountSwitch("Start new notes in the body", startNewNotesInBody, appearance != null, onStartNewNotesInBody)
+    }
+    // Above the profile so the server headers stay reachable while the server rejects requests.
+    AccountSection("Security") {
+        MenuRow("Two-factor authentication", onTwoFactor, icon = AnchorIcons.ShieldCheck, chevron = true)
+        MenuRow("Server headers", onServerHeaders, icon = AnchorIcons.Server, chevron = true)
     }
     if (!deletionOpen && message.isNotEmpty()) {
         AnchorBanner(message, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, tone = BannerTone.Info)
@@ -179,7 +187,11 @@ internal fun AccountSettings(
             }
         }, enabled = !busy && name.isNotBlank() && name.trim() != current.name)
     }
-    if (current.hasPassword) {
+    if (current.hasPassword && !passwordOpen) {
+        AccountSection("Password") {
+            AnchorButton("Change password", { passwordOpen = true }, tone = ButtonTone.Secondary, small = true, enabled = !busy)
+        }
+    } else if (current.hasPassword) {
         AccountSection("Password") {
             AnchorField(
                 currentPassword, { currentPassword = it }, "Current password", field, icon = AnchorIcons.Lock,
@@ -197,9 +209,15 @@ internal fun AccountSettings(
                     api.changePassword(session, currentPassword, newPassword)
                     currentPassword = ""
                     newPassword = ""
+                    passwordOpen = false
                     message = "Password changed."
                 }
             }, enabled = !busy && currentPassword.isNotEmpty() && newPassword.length >= 8)
+            AnchorButton("Cancel", {
+                currentPassword = ""
+                newPassword = ""
+                passwordOpen = false
+            }, tone = ButtonTone.Ghost, small = true, enabled = !busy)
         }
     } else {
         AccountSection("Password") {

@@ -36,14 +36,9 @@ export default function SettingsPage() {
             <Row>
               <div className="flex items-center gap-3">
                 <AnchorLogo className="size-10" />
-                <div className="grid">
-                  <b className="font-semibold text-ui">
-                    Bordo {import.meta.env.VITE_APP_VERSION}
-                  </b>
-                  <span className="text-meta text-muted-foreground">
-                    Your thoughts, secured.
-                  </span>
-                </div>
+                <b className="font-semibold text-ui">
+                  Bordo {import.meta.env.VITE_APP_VERSION}
+                </b>
               </div>
             </Row>
             <Row>

@@ -247,24 +247,29 @@ export function HistoryView(props: HistoryViewProps) {
   const comparedEntry = comparedId
     ? entries.find((e) => e.id === comparedId)
     : null;
-  const backLabel = isPhone ? "Back to the version list" : "Back to the note";
 
   const versionView = (
     <div className="hs-paper">
       {diff && (diff.added || diff.removed || diff.changed || titleChanged) ? (
         <div className="hs-legend">
-          <span className="lg add">
-            <span className="sg">+</span>
-            {diff.added} added
-          </span>
-          <span className="lg del">
-            <span className="sg">−</span>
-            {diff.removed} removed
-          </span>
-          <span className="lg chg">
-            <span className="sg">±</span>
-            {diff.changed + (titleChanged ? 1 : 0)} changed
-          </span>
+          {diff.added > 0 && (
+            <span className="lg add">
+              <span className="sg">+</span>
+              {diff.added} added
+            </span>
+          )}
+          {diff.removed > 0 && (
+            <span className="lg del">
+              <span className="sg">−</span>
+              {diff.removed} removed
+            </span>
+          )}
+          {diff.changed + (titleChanged ? 1 : 0) > 0 && (
+            <span className="lg chg">
+              <span className="sg">±</span>
+              {diff.changed + (titleChanged ? 1 : 0)} changed
+            </span>
+          )}
           <span className="vs">
             Compared with{" "}
             {comparedEntry
@@ -387,14 +392,14 @@ export function HistoryView(props: HistoryViewProps) {
     >
       <div ref={mainRef} className="hs-main scrollbar-slim">
         <div className="hs-top">
-          <Tip label={backLabel}>
-            <IconButton
-              label={backLabel}
-              onClick={() => (isPhoneWidth() ? showList() : props.onClose())}
-            >
-              <ArrowLeft />
-            </IconButton>
-          </Tip>
+          {/* On wider screens the version list stays open beside this, with its own close button. */}
+          {isPhone && (
+            <Tip label="Back to the version list">
+              <IconButton label="Back to the version list" onClick={showList}>
+                <ArrowLeft />
+              </IconButton>
+            </Tip>
+          )}
           <div ref={versionNameRef} className="hs-what" tabIndex={-1}>
             <b>
               {revision && entry ? revisionDayTime(entry) : "Current version"}
@@ -484,13 +489,8 @@ export function HistoryView(props: HistoryViewProps) {
           onPick={(id) => showVersion(id, false)}
         />
         <div className="hs-foot">
-          <span className="hs-keys">
-            <span aria-hidden>
-              <kbd>↑</kbd>
-              <kbd>↓</kbd>
-            </span>
-            <span className="sr-only">Up and down arrows</span> to move between
-            versions
+          <span className="sr-only">
+            Up and down arrows move between versions.
           </span>
           <span>Versions older than 90 days are deleted.</span>
         </div>
@@ -669,9 +669,7 @@ function VersionList({
           icon={<History />}
           title="No earlier versions yet"
           className="hs-none"
-        >
-          A version is kept each time the note changes, for 90 days.
-        </EmptyState>
+        />
       )}
     </>
   );

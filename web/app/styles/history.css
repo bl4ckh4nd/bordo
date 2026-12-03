@@ -453,19 +453,6 @@
   display: grid;
   gap: --spacing(1);
 }
-.hs-foot kbd {
-  display: inline-grid;
-  place-items: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 --spacing(1);
-  margin-right: --spacing(0.5);
-  border-radius: var(--radius-xs);
-  font: var(--font-weight-semibold) 11px / 1 var(--font-sans);
-  color: var(--foreground);
-  background: color-mix(in srgb, var(--foreground) 8%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);
-}
 .hs-note {
   margin: 0 0 --spacing(3.5);
   font-size: var(--text-card-body);
@@ -485,7 +472,6 @@
   .hist[data-view="ver"] .hs-side {
     display: none;
   }
-  .hs-keys,
   .hs-nav {
     display: none;
   }

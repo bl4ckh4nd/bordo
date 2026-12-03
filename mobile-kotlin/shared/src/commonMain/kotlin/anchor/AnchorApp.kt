@@ -1160,6 +1160,11 @@ internal fun AnchorApp(
                                 onSortChecklistItems = {
                                     noteLibraryPreferences = noteLibraryPreferences.copy(sortChecklistItems = it)
                                 },
+                                onTwoFactor = {
+                                    factorSettingsOpen = true
+                                    message = ""
+                                },
+                                onServerHeaders = { headersServer = activeSession.origin },
                                 onDelete = { deleteCurrentAccount(activeSession, it) },
                             )
                         }
@@ -1297,7 +1302,7 @@ internal fun AnchorApp(
                                                     )
                                                     if (folder == NoteFolder.Trash && selection == null && term.isEmpty() && selectable.isNotEmpty()) {
                                                         AnchorBanner(
-                                                            "Notes stay in trash until you delete them.",
+                                                            "Notes in trash are deleted after 30 days.",
                                                             tone = BannerTone.Info, icon = AnchorIcons.Trash2, actionLabel = "Empty trash",
                                                             onAction = {
                                                                 if (!busy) removingSelection = PendingSelectionRemoval(SelectionRemoval.EmptyTrash, selectable)
@@ -1333,10 +1338,10 @@ internal fun AnchorApp(
                                                 } else item(key = "empty", span = StaggeredGridItemSpan.FullLine) {
                                                     when {
                                                         term.isNotEmpty() -> EmptyState(AnchorIcons.Search, "No matching notes", "Try another word or check the spelling.")
-                                                        filter == UNTAGGED_FILTER -> EmptyState(AnchorIcons.Hash, "No untagged notes", "Notes without tags appear here.")
+                                                        filter == UNTAGGED_FILTER -> EmptyState(AnchorIcons.Hash, "No untagged notes")
                                                         filter != null -> EmptyState(AnchorIcons.Hash, "No notes with this tag", "Add the tag to a note from its menu.")
-                                                        folder == NoteFolder.Archive -> EmptyState(AnchorIcons.Archive, "Archive is empty", "Archived notes stay here, out of your list.")
-                                                        folder == NoteFolder.Trash -> EmptyState(AnchorIcons.Trash2, "Trash is empty", "Notes you delete stay here until you empty the trash.")
+                                                        folder == NoteFolder.Archive -> EmptyState(AnchorIcons.Archive, "Archive is empty")
+                                                        folder == NoteFolder.Trash -> EmptyState(AnchorIcons.Trash2, "Trash is empty", "Notes in trash are deleted after 30 days.")
                                                         else -> EmptyState(AnchorIcons.NotebookPen, "No notes yet", "Tap New note to write your first one.")
                                                     }
                                                 }
@@ -1468,25 +1473,12 @@ internal fun AnchorApp(
                         )
                         if (accountMenu) AccountSheet(
                             accountName, accountDetail, avatarColor(activeSession.userId), activeSession.origin,
-                            appearance = appearance.takeIf { noteLibraryPreferencesReady },
-                            sync = sync,
                             enabled = !busy,
-                            onAppearance = { noteLibraryPreferences = noteLibraryPreferences.copy(theme = it) },
                             onSettings = {
                                 accountMenu = false
                                 accountSettingsOpen = true
                                 message = ""
                             },
-                            onTwoFactor = {
-                                accountMenu = false
-                                factorSettingsOpen = true
-                                message = ""
-                            },
-                            onServerHeaders = {
-                                accountMenu = false
-                                headersServer = activeSession.origin
-                            },
-                            onSync = { syncNow(activeSession) },
                             onSignOut = {
                                 accountMenu = false
                                 request({ "Could not sign out. Try again." }) {
@@ -1529,7 +1521,7 @@ internal fun AnchorApp(
                                     activePasskey != null -> "Use your passkey to sign in through your browser."
                                     signup -> null
                                     waitingForOidc -> "Finish signing in in your browser."
-                                    else -> "Use the address of your Anchor server."
+                                    else -> null
                                 },
                             )
                             if (message.isNotEmpty()) {
@@ -1858,7 +1850,7 @@ internal fun AnchorApp(
                         )
                         !note.canEdit -> AnchorBanner("View only. Shared with you.", tone = BannerTone.Info, icon = AnchorIcons.Eye)
                         note.folder == NoteFolder.Archive -> AnchorBanner(
-                            "Archived. It’s hidden from your notes list.", tone = BannerTone.Info, icon = AnchorIcons.Archive,
+                            "Archived.", tone = BannerTone.Info, icon = AnchorIcons.Archive,
                             actionLabel = "Unarchive", onAction = { if (!busy && !dirty) moveNote(activeSession, note, NoteFolder.Notes) },
                         )
                     }

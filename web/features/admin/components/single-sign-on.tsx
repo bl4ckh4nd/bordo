@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import {
   Row,
+  RowText,
   SectionHeader,
 } from "@/features/settings/components/settings-blocks";
 import { copyText } from "@/lib/clipboard";
@@ -66,6 +67,16 @@ export function SingleSignOn({ isHidden = false }: { isHidden?: boolean }) {
     client?: string;
   }>({});
   const [copied, setCopied] = React.useState(false);
+  const [editing, setEditing] = React.useState(false);
+  // Folding swaps the form for one line, so focus moves to what replaces it.
+  const focusNext = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    const target =
+      focusNext.current && document.getElementById(focusNext.current);
+    if (!target) return;
+    focusNext.current = null;
+    target.focus();
+  });
   React.useEffect(() => setForm(saved), [saved]);
   React.useEffect(() => {
     if (!copied) return;
@@ -93,6 +104,9 @@ export function SingleSignOn({ isHidden = false }: { isHidden?: boolean }) {
     onSuccess: (updated) => {
       queryClient.setQueryData(adminKeys.oidc, updated);
       queryClient.invalidateQueries({ queryKey: ["oidc-config"] });
+      setEditing(false);
+      if (updated.enabled && updated.issuerUrl && updated.clientId)
+        focusNext.current = "oidc-edit";
       toast.success("Single sign-on settings saved");
     },
     onError: (_, dto) =>
@@ -125,6 +139,15 @@ export function SingleSignOn({ isHidden = false }: { isHidden?: boolean }) {
     setForm((prev) => (prev ? { ...prev, ...patch } : prev));
   const providerName = form.providerName.trim() || "your provider";
   const hasSecret = settings.hasClientSecret && !form.clearSecret;
+  // A working setup folds into one line; first setup, edits and errors stay open.
+  const folded =
+    settings.enabled &&
+    !!settings.issuerUrl &&
+    !!settings.clientId &&
+    !dirty &&
+    !editing &&
+    !errors.issuer &&
+    !errors.client;
 
   const submit = () => {
     const fieldErrors: typeof errors = {};
@@ -181,14 +204,36 @@ export function SingleSignOn({ isHidden = false }: { isHidden?: boolean }) {
             onCheckedChange={(enabled) => updateForm({ enabled })}
           />
         </Row>
-        {form.enabled && (
+        {folded && (
+          <Row>
+            <RowText
+              title={providerName}
+              text={[
+                issuerHost(settings.issuerUrl ?? ""),
+                settings.disableInternalAuth && "Password sign-in is off",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            />
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-label="Edit single sign-on"
+              id="oidc-edit"
+              onClick={() => {
+                focusNext.current = "oidc-provider";
+                setEditing(true);
+              }}
+            >
+              Edit
+            </Button>
+          </Row>
+        )}
+        {form.enabled && !folded && (
           <>
             <Row className="grid gap-3.5">
               <div className="grid grid-cols-2 items-start gap-3.5 max-md:grid-cols-1">
-                <Field
-                  label="Provider name"
-                  help="Shown on the sign-in button."
-                >
+                <Field label="Provider name" id="oidc-provider">
                   <Input
                     value={form.providerName}
                     readOnly={locked}
@@ -315,11 +360,7 @@ export function SingleSignOn({ isHidden = false }: { isHidden?: boolean }) {
                   }
                 />
                 <FieldDescription>
-                  Add this as the redirect URL in {providerName}. It’s based on{" "}
-                  <code className="rounded-[5px] bg-foreground/7 px-1.25 py-px font-mono text-foreground text-small">
-                    APP_URL
-                  </code>
-                  .
+                  Add this as the redirect URL in {providerName}.
                 </FieldDescription>
               </div>
             </Row>
@@ -367,4 +408,12 @@ export function SingleSignOn({ isHidden = false }: { isHidden?: boolean }) {
       )}
     </section>
   );
+}
+
+function issuerHost(url: string) {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
 }

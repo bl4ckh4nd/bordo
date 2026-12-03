@@ -110,7 +110,7 @@ export function ViewOptions({
         {sortBy === "custom" ? (
           <p className="m-0 flex gap-2.5 rounded-md bg-muted px-3 py-2.5 text-muted-foreground text-small [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:flex-none">
             <Hand aria-hidden />
-            Drag notes to arrange them. New notes appear at the top.
+            Drag to reorder. New notes go at the top.
           </p>
         ) : (
           <SegmentedControl

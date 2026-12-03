@@ -131,11 +131,15 @@ async (page) => {
 	await context.setOffline(false);
 	const panel = await context.newPage();
 	await panel.goto(base + "/clip.html?panel");
-	await panel.getByRole("heading", { name: "Collect clips" }).waitFor();
-	if (
-		(await panel.getByLabel("Note title").inputValue()) !== "Bordo browser clip"
-	)
-		throw new Error("Panel draft did not match popup");
+	await panel
+		.waitForFunction(
+			() => document.getElementById("title").value === "Bordo browser clip",
+		)
+		.catch(() => {
+			throw new Error("Panel draft did not match popup");
+		});
+	if (await panel.getByRole("heading", { name: "Collect clips" }).isVisible())
+		throw new Error("Panel kept the intro next to a filled draft");
 	await panel.getByRole("button", { name: /Save note/ }).click();
 	await popup.getByRole("heading", { name: "Note saved" }).waitFor();
 	const notes = await (

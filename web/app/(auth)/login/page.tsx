@@ -166,7 +166,7 @@ export default function LoginPage() {
 
   return (
     <>
-      <AuthHeading title="Welcome back" sub="Sign in to continue to Bordo." />
+      <AuthHeading title="Welcome back" />
       {oidc.data?.enabled && (
         <>
           <Button
@@ -285,7 +285,7 @@ export default function LoginPage() {
       )}
       {!isProviderOnly && registrationMode.data?.mode !== "disabled" && (
         <p className="m-0 text-center text-muted-foreground text-ui">
-          New to Anchor?{" "}
+          New to Bordo?{" "}
           <Link href="/register" className={linkButtonClass}>
             Create an account
           </Link>

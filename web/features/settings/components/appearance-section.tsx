@@ -41,7 +41,7 @@ export function AppearanceSection() {
   return (
     <Section id="appearance" title="Appearance">
       <Row className="grid items-start gap-3.5">
-        <RowText title="Theme" text="Choose how Anchor looks." />
+        <RowText title="Theme" />
         <RadioCards
           aria-label="Theme"
           value={theme as "light" | "dark" | "system"}
@@ -51,7 +51,6 @@ export function AppearanceSection() {
             {
               value: "light",
               label: "Light",
-              description: "Always light",
               picture: (
                 <div className={frameClass}>
                   <ThemeThumb theme="light" />
@@ -61,7 +60,6 @@ export function AppearanceSection() {
             {
               value: "dark",
               label: "Dark",
-              description: "Always dark",
               picture: (
                 <div className={frameClass}>
                   <ThemeThumb theme="dark" />

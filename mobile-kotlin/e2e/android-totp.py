@@ -194,6 +194,7 @@ def verify_profile():
     assert snapshot == {"name": "Renamed on Compose"}
     args.output.with_suffix(".png").write_bytes(adb("exec-out", "screencap", "-p"))
 
+    tap(find("Change password"))
     fill(2, "wrong")
     fill(3, replacement)
     hide_keyboard()
@@ -417,7 +418,12 @@ try:
         """, str(args.settings_key), encrypted], text=True))
         submit(code(int(time.time() // 30) - 1, key))
         find("New note")
-        account("Two-factor authentication")
+        account("Settings")
+        for _ in range(6):
+            if any(node.get("text") == "Two-factor authentication" for node in nodes()):
+                break
+            scroll_settings(to_bottom=True)
+        tap(find("Two-factor authentication"))
         find("Authenticator is on")
         tap(find("Generate new recovery codes"))
         fill(0, "native-auth-fixture-password")
@@ -442,6 +448,7 @@ try:
         find("Save your recovery codes")
         tap(find("I saved the codes"))
         find("Authenticator is on")
+        tap(find("Back to settings"))
         tap(find("Back to notes"))
         note = save_note("settings")
         result = {"noteAfterReplacement": note, "recoveryCodesRegenerated": True, "policyRemovalUnavailable": True}

@@ -2,7 +2,7 @@ const $ = (id) => document.getElementById(id);
 const panel = new URLSearchParams(location.search).has("panel");
 document.body.classList.toggle("panel", panel);
 $("panel").hidden = panel;
-$("panel-intro").hidden = !panel;
+$("add-page").hidden = !panel;
 if (/Mac/.test(navigator.platform)) $("shortcut").textContent = "⌘ ↵";
 
 let view = "";
@@ -155,6 +155,7 @@ function render() {
 		draft.sources.some((source) => source.include) ||
 		draft.quotes.length ||
 		draft.images.length;
+	$("panel-intro").hidden = !panel || Boolean(hasContent);
 	$("save").disabled = working || !navigator.onLine || !hasContent;
 	$("save").firstChild.textContent = working
 		? "Saving… "

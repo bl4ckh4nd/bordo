@@ -6,7 +6,7 @@ export function downloadRecoveryCodes(codes: readonly string[]): void {
   );
   const link = document.createElement("a");
   link.href = url;
-  link.download = "anchor-recovery-codes.txt";
+  link.download = "bordo-recovery-codes.txt";
   document.body.append(link);
   link.click();
   link.remove();
@@ -27,13 +27,13 @@ export function printRecoveryCodes(codes: readonly string[]): void {
     return;
   }
 
-  doc.title = "Anchor recovery codes";
+  doc.title = "Bordo recovery codes";
   const style = doc.createElement("style");
   style.textContent =
     "body{font:16px system-ui,sans-serif;padding:32px}h1{font-size:20px}p{color:#444}" +
     "ul{list-style:none;padding:0;columns:2;font:18px ui-monospace,Menlo,monospace}li{margin:0 0 12px}";
   const heading = doc.createElement("h1");
-  heading.textContent = "Anchor recovery codes";
+  heading.textContent = "Bordo recovery codes";
   const note = doc.createElement("p");
   note.textContent = "Each code works once. Keep them somewhere safe.";
   const list = doc.createElement("ul");
