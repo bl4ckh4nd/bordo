@@ -31,6 +31,18 @@ function quoted(value: string | undefined): string | undefined {
   }
 }
 
+/** The fields Notesnook writes. Any other field means another app wrote it. */
+const FIELDS = new Set([
+  "title",
+  "created_at",
+  "updated_at",
+  "pinned",
+  "favorite",
+  "archived",
+  "color",
+  "tags",
+]);
+
 export function notesnookMetadata(raw: string) {
   const header = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(raw);
   if (!header) return undefined;
@@ -38,7 +50,9 @@ export function notesnookMetadata(raw: string) {
   const values = new Map<string, string>();
   for (const line of header[1].split(/\r?\n/)) {
     const pair = /^([a-z_]+):[ \t]*(.*)$/.exec(line);
-    if (pair) values.set(pair[1], pair[2].trim());
+    // Stripping a header this import can't read would lose its fields.
+    if (!pair || !FIELDS.has(pair[1])) return undefined;
+    values.set(pair[1], pair[2].trim());
   }
 
   const title = quoted(values.get("title"));

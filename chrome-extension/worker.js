@@ -288,22 +288,26 @@ function readArticle() {
 	const blocks = "h1,h2,h3,h4,h5,h6,p,li,pre,blockquote";
 	let preferred = [];
 	let longest = 0;
-	for (const container of document.querySelectorAll("article, main, [role=main]")) {
-		if (container.closest(ignored)) continue;
-		const lines = [];
-		let length = 0;
-		for (const block of container.querySelectorAll(blocks)) {
-			if (block.closest(ignored) || block.parentElement?.closest(blocks) || block.getClientRects().length === 0) continue;
-			const text = block.innerText.trim().slice(0, 50000 - length);
-			if (!text) continue;
-			lines.push(text);
-			length += text.length + 1;
-			if (length >= 50000) break;
+	// A page's own <article> beats a <main> that also holds teasers and comments.
+	for (const selector of ["article", "main, [role=main]"]) {
+		for (const container of document.querySelectorAll(selector)) {
+			if (container.closest(ignored)) continue;
+			const lines = [];
+			let length = 0;
+			for (const block of container.querySelectorAll(blocks)) {
+				if (block.closest(ignored) || block.parentElement?.closest(blocks) || block.getClientRects().length === 0) continue;
+				const text = block.innerText.trim().slice(0, 50000 - length);
+				if (!text) continue;
+				lines.push(text);
+				length += text.length + 1;
+				if (length >= 50000) break;
+			}
+			if (length > longest) {
+				preferred = lines;
+				longest = length;
+			}
 		}
-		if (length > longest) {
-			preferred = lines;
-			longest = length;
-		}
+		if (longest) break;
 	}
 	return { text: preferred.join("\n"), url: location.href, title: document.title };
 }
@@ -583,12 +587,17 @@ async function handle(message) {
 		case "article": {
 			if (draft.saveTarget) break;
 			const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-			if (tab?.id === undefined || !webUrl(tab.url))
-				throw new Error("Open a web article in the active tab first.");
+			// Without activeTab or host access Chrome hides the URL and blocks the script.
+			const blocked = "Bordo can’t read this tab yet. Click the Bordo toolbar icon on it, then try again.";
+			if (tab?.id === undefined) throw new Error("Open a web article in the active tab first.");
+			if (tab.url === undefined) throw new Error(blocked);
+			if (!webUrl(tab.url)) throw new Error("Open a web article in the active tab first.");
 			const results = await chrome.scripting.executeScript({
 				target: { tabId: tab.id },
 				func: readArticle,
-			}).catch(() => null);
+			}).catch(() => {
+				throw new Error(blocked);
+			});
 			const article = results?.[0]?.result;
 			const url = webUrl(article?.url);
 			if (!url || !article.text)

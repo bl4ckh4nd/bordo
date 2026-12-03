@@ -73,9 +73,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         e.preventDefault();
         rememberNewNoteButton(findNewNoteButton());
         const { pathname, search } = window.location;
-        router.push(
-          newNoteHref(pathname, new URLSearchParams(search).get("tagId")),
-        );
+        router.push(newNoteHref(pathname, new URLSearchParams(search)));
       }
     };
     document.addEventListener("keydown", onKey);

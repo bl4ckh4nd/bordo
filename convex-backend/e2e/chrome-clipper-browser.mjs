@@ -64,7 +64,7 @@ async (page) => {
 	}
 	await popup.getByLabel("Note title").waitFor({ timeout: 15000 });
 	await page.setContent(
-		"<nav>Navigation omitted from clip</nav><article><h1>Fixture article</h1><p id='sample'>A real selection from the active browser tab.</p><p>Article body saved as a clip.</p></article>",
+		"<nav>Navigation omitted from clip</nav><main><article><h1>Fixture article</h1><p id='sample'>A real selection from the active browser tab.</p><p>Article body saved as a clip.</p></article><section><p>Reader comment omitted from clip, longer than the article so main alone would win.</p><p>Another reader comment that pads the main element well beyond the article text.</p></section></main>",
 	);
 	await page.bringToFront();
 	await page
@@ -80,6 +80,7 @@ async (page) => {
 	await popup.getByRole("button", { name: "Clip article" }).evaluate((button) => button.click());
 	await popup.getByText(/Article body saved as a clip/).waitFor();
 	if (await popup.getByText(/Navigation omitted from clip/).count()) throw new Error("Navigation was captured as article content");
+	if (await popup.getByText(/Reader comment omitted from clip/).count()) throw new Error("Comments outside the article were captured");
 	await popup.bringToFront();
 	await popup
 		.getByLabel("Note title")

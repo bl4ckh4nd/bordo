@@ -561,3 +561,37 @@ it("imports Notesnook metadata without adding the frontmatter to the note", asyn
     "created_at",
   );
 });
+
+it("imports pictures that Notesnook links with an HTML img tag", async () => {
+  const input = [
+    "---",
+    'title: "Trip"',
+    "created_at: 15-01-2025 09:30 AM",
+    "---",
+    "",
+    '<img src="attachments/photo.png" alt="Beach" width="300">',
+  ].join("\n");
+  const parsed = await markdownAdapter.parse(
+    markdownZip({
+      "trip.md": input,
+      "attachments/photo.png": new Uint8Array([1, 2, 3]),
+    }),
+  );
+  expect(parsed.notes[0].attachments).toHaveLength(1);
+  expect(JSON.stringify(parsed.notes[0].contentDelta)).not.toContain("<img");
+});
+
+it("keeps frontmatter that has fields Notesnook does not write", async () => {
+  const input = [
+    "---",
+    'title: "Plan"',
+    "created_at: 15-01-2025 09:30 AM",
+    "project: Apollo",
+    "---",
+    "",
+    "Body",
+  ].join("\n");
+  const parsed = await markdownAdapter.parse(markdownZip({ "plan.md": input }));
+  expect(parsed.notes[0].title).toBe("plan");
+  expect(JSON.stringify(parsed.notes[0].contentDelta)).toContain("Apollo");
+});

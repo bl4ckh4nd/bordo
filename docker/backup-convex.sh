@@ -27,7 +27,11 @@ repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
     cd "$repo/convex-backend"
     pnpm exec convex export --include-file-storage --path "$scratch/$filename" --env-file "$env_file"
 )
-python3 -m zipfile --test "$scratch/$filename"
+# `python3 -m zipfile --test` exits 0 even when a member fails its CRC.
+python3 -I -c 'import sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    bad = archive.testzip()
+sys.exit(f"Damaged member in the export: {bad}" if bad else 0)' "$scratch/$filename"
 mv -- "$scratch/$filename" "$directory/$filename"
 mapfile -t snapshots < <(find "$directory" -maxdepth 1 -type f -name 'bordo-????????T??????Z-????????.zip' ! -name "$filename" -printf '%f\n' | LC_ALL=C sort -r)
 for ((i=keep-1; i<${#snapshots[@]}; i++)); do

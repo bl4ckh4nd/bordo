@@ -13,6 +13,7 @@ import {
   isRetryableError,
   saveNote,
 } from "../api";
+import { noteHref } from "../columns";
 import { cacheSavedNote } from "../queries";
 import { isStoredContentEmpty } from "../quill";
 import {
@@ -425,7 +426,14 @@ export function useNoteEditor({
       setLastSaved(noteToDraft(newNote));
       setCreatedId(newNote.id);
       onCreated(newNote.id);
-      void router.replace(`/notes/${newNote.id}`);
+      void router.replace(
+        noteHref(
+          newNote.id,
+          searchParams.get("tagId"),
+          "",
+          searchParams.has("untagged"),
+        ),
+      );
     },
     onError: (error) => {
       if (isRetryableError(error)) {

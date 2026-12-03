@@ -69,6 +69,7 @@ import {
   useSearchParams,
 } from "@/lib/app-router";
 import { eachLimited } from "@/lib/each";
+import { useLastShown } from "@/lib/hooks/use-last-shown";
 import { rememberNewNoteButton } from "@/lib/morph";
 import { isMac } from "@/lib/platform";
 import { plural } from "@/lib/utils";
@@ -147,6 +148,12 @@ export function NotesView({
   const [tagAnchor, setTagAnchor] = React.useState<HTMLElement | null>(null);
   const [backgroundAnchor, setBackgroundAnchor] =
     React.useState<HTMLElement | null>(null);
+  // A virtual anchor has no trigger to take focus back, so the button gets it.
+  const shownBackgroundAnchor = useLastShown(
+    backgroundAnchor,
+    !!backgroundAnchor,
+  );
+  const isBackgroundClosedOutside = React.useRef(false);
   const [backgroundDraft, setBackgroundDraft] = React.useState<string | null>();
   const [sharingNote, setSharingNote] = React.useState<Note | null>(null);
   const [confirmRemove, setConfirmRemove] = React.useState<{
@@ -346,7 +353,7 @@ export function NotesView({
       });
   };
 
-  const newNote = newNoteHref("/notes", tagId);
+  const newNote = newNoteHref("/notes", searchParams);
   const noNotes =
     !isLoading &&
     !loadFailed &&
@@ -572,7 +579,7 @@ export function NotesView({
                 icon: <Palette aria-hidden />,
                 onClick: (button: HTMLButtonElement) => {
                   setBackgroundDraft(undefined);
-                  setBackgroundAnchor(button);
+                  setBackgroundAnchor((current) => (current ? null : button));
                 },
               },
             ]
@@ -681,7 +688,21 @@ export function NotesView({
         onOpenChange={(open) => !open && setBackgroundAnchor(null)}
       >
         <PopoverAnchor virtualRef={{ current: backgroundAnchor }} />
-        <PopoverContent side="top" className="p-0">
+        <PopoverContent
+          side="top"
+          className="p-0"
+          onInteractOutside={(e) => {
+            if (shownBackgroundAnchor?.contains(e.target as Node))
+              e.preventDefault();
+            else isBackgroundClosedOutside.current = true;
+          }}
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            if (!isBackgroundClosedOutside.current)
+              shownBackgroundAnchor?.focus();
+            isBackgroundClosedOutside.current = false;
+          }}
+        >
           <BackgroundPicker
             value={backgroundDraft}
             onChange={setBackgroundDraft}

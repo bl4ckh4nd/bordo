@@ -44,6 +44,21 @@ async function _checkLibraryFilters(page) {
     .getByText("Background updated on 2 notes", { exact: true })
     .first()
     .waitFor();
+  // Focus comes back once the popover has finished closing.
+  await page
+    .getByRole("button", { name: "Background", exact: true })
+    .and(page.locator(":focus"))
+    .waitFor({ timeout: 5000 });
+  await page.keyboard.press("Escape");
+  await page
+    .getByRole("link", { name: "New note", exact: true })
+    .first()
+    .click();
+  await page.waitForURL(/\/notes\/new\?untagged=1$/);
+  await page
+    .getByRole("textbox", { name: "Title", exact: true })
+    .fill("Third untagged");
+  await page.waitForURL(/\/notes\/(?!new)[^/?]+\?untagged=1$/);
   for (const note of [one, two]) {
     const current = await (
       await page.request.get(`${base}/api/notes/${note.id}`, { headers })
@@ -98,5 +113,10 @@ async function _checkLibraryFilters(page) {
       `Notesnook fields were not saved: ${JSON.stringify(imported)}`,
     );
   }
-  return { untagged: true, bulkBackground: true, notesnookImport: true };
+  return {
+    untagged: true,
+    bulkBackground: true,
+    newNoteKeepsFilter: true,
+    notesnookImport: true,
+  };
 }

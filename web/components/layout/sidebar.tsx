@@ -81,10 +81,12 @@ const PAGES = [
   { href: "/trash", label: "Trash", icon: Trash2 },
 ] as const;
 
-export function newNoteHref(pathname: string, tagId?: string | null) {
-  return pathname === "/notes" && tagId
-    ? `/notes/new?tagId=${encodeURIComponent(tagId)}`
-    : "/notes/new";
+/** A note made from a filtered list stays in that list. */
+export function newNoteHref(pathname: string, search: URLSearchParams) {
+  const tagId = search.get("tagId");
+  if (pathname !== "/notes") return "/notes/new";
+  if (tagId) return `/notes/new?tagId=${encodeURIComponent(tagId)}`;
+  return search.has("untagged") ? "/notes/new?untagged=1" : "/notes/new";
 }
 
 // 11.5px puts each icon at the center of the folded rail.
@@ -325,7 +327,7 @@ export function Sidebar({
 
       <Tip label="New note (N)" side="right" isDisabled={!isNarrow} isFocusOnly>
         <Link
-          href={newNoteHref(pathname, tagId)}
+          href={newNoteHref(pathname, searchParams)}
           onClick={(e) => {
             rememberNewNoteButton(e.currentTarget);
             stopPeeking();
