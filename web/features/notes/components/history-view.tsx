@@ -489,13 +489,8 @@ export function HistoryView(props: HistoryViewProps) {
           onPick={(id) => showVersion(id, false)}
         />
         <div className="hs-foot">
-          <span className="hs-keys">
-            <span aria-hidden>
-              <kbd>↑</kbd>
-              <kbd>↓</kbd>
-            </span>
-            <span className="sr-only">Up and down arrows</span> to move between
-            versions
+          <span className="sr-only">
+            Up and down arrows move between versions.
           </span>
           <span>Versions older than 90 days are deleted.</span>
         </div>

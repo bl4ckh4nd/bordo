@@ -5,7 +5,6 @@ import * as React from "react";
 import { LoadFailedRow } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { PopoverTitle } from "@/components/ui/popover";
-import { ShortcutHints } from "@/components/ui/shortcut-hints";
 import { SkeletonRows } from "@/components/ui/skeleton";
 import { useDelayedFlag } from "@/lib/hooks/use-delayed-flag";
 import { cn } from "@/lib/utils";
@@ -255,16 +254,12 @@ export function TagPicker({
           )}
         </div>
       )}
-      <div className="mt-1 flex items-center justify-between gap-2 border-border/55 border-t px-1.5 pt-2 pb-0.5 text-caption text-muted-foreground max-md:hidden">
-        <ShortcutHints
-          groups={[
-            [["↑", "↓"], "move"],
-            [["↵"], "pick"],
-          ]}
-          screenReaderText="Up and down arrows move, Enter picks"
-        />
-        <span>{bulk ? `${bulk} ${bulk === 1 ? "note" : "notes"}` : ""}</span>
-      </div>
+      <span className="sr-only">Up and down arrows move, Enter picks</span>
+      {!!bulk && (
+        <div className="mt-1 flex justify-end border-border/55 border-t px-1.5 pt-2 pb-0.5 text-caption text-muted-foreground max-md:hidden">
+          {`${bulk} ${bulk === 1 ? "note" : "notes"}`}
+        </div>
+      )}
     </div>
   );
 }

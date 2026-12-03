@@ -596,19 +596,17 @@
   height: 20px;
 }
 .vw-hint {
+  display: none;
+  margin: 0;
   font-size: var(--text-footnote);
   color: var(--color-media-faint);
   text-align: center;
   padding: --spacing(2.5) 0 --spacing(4);
 }
-.vw-hint .ph {
-  display: none;
-}
 @media (width < 768px) {
-  .vw-hint .ph {
-    display: inline;
+  .vw-hint {
+    display: block;
   }
-  .vw-hint .dk,
   .vw-nav {
     display: none;
   }

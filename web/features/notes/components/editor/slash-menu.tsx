@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import * as React from "react";
 import { menuItem, menuSurface } from "@/components/ui/dropdown-menu";
-import { ShortcutHints } from "@/components/ui/shortcut-hints";
 import { isPhoneWidth } from "@/lib/hooks/use-is-phone";
 import { cn } from "@/lib/utils";
 import { lineFormatChange, type QuillInstance } from "../../quill";
@@ -460,15 +459,7 @@ export function SlashMenu({
             </div>
           )}
           {items.length > 0 && (
-            <div className="mt-1 flex items-center border-border/55 border-t px-1.5 pt-2 pb-0.5 text-caption text-muted-foreground max-md:hidden">
-              <ShortcutHints
-                groups={[
-                  [["↑", "↓"], "move"],
-                  [["↵"], "add"],
-                ]}
-                screenReaderText="Up and down arrows move, Enter adds"
-              />
-            </div>
+            <span className="sr-only">Up and down arrows move, Enter adds</span>
           )}
         </div>
       )}

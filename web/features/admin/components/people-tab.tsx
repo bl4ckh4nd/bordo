@@ -55,6 +55,7 @@ import { cn, firstName, plural } from "@/lib/utils";
 import {
   approveUser,
   deleteUser,
+  getAdminStats,
   getOidcSettings,
   getPendingUsers,
   getUsers,
@@ -81,6 +82,9 @@ function requested(iso: string) {
     return `Requested ${formatDistanceToNowStrict(date)} ago`;
   return `Requested ${format(date, "MMM d")}`;
 }
+
+const count = (n: number, one: string, many = `${one}s`) =>
+  `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
 /** How a person signs in and what they have for a second step, as badges. */
 function SignInBadges({
@@ -163,6 +167,11 @@ export function PeopleTab({ hidden }: { hidden?: boolean }) {
     queryFn: getPendingUsers,
   });
   const pendingRetry = useRetry(pending.refetch);
+  const stats = useQuery({
+    queryKey: adminKeys.stats,
+    queryFn: getAdminStats,
+  });
+  const statsRetry = useRetry(stats.refetch);
   const [searched, setSearched] = React.useState("");
   React.useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -252,6 +261,13 @@ export function PeopleTab({ hidden }: { hidden?: boolean }) {
 
   return (
     <div hidden={hidden} className="grid gap-3.5">
+      {((stats.isError && !stats.data) || statsRetry.isRetrying) && (
+        <LoadFailedRow
+          message="Couldn’t load the counts."
+          onRetry={statsRetry.retry}
+          isRetrying={statsRetry.isRetrying}
+        />
+      )}
       {((pending.isError && !pending.data) || pendingRetry.isRetrying) && (
         <LoadFailedRow
           message="Couldn’t load who’s waiting for approval."
@@ -313,7 +329,14 @@ export function PeopleTab({ hidden }: { hidden?: boolean }) {
             onChange={(e) => setQuery(e.target.value)}
             boxClassName="h-9 w-65 bg-background shadow-none focus-within:w-70 max-md:w-auto max-md:flex-1 transition-[width,box-shadow]"
           />
-          <span className="flex-1 max-md:hidden" />
+          <span className="flex-1 text-meta text-muted-foreground tabular-nums max-md:order-last max-md:basis-full">
+            {stats.data &&
+              [
+                count(stats.data.totalUsers, "person", "people"),
+                count(stats.data.totalNotes, "note"),
+                count(stats.data.totalTags, "tag"),
+              ].join(" · ")}
+          </span>
           <Button onClick={() => setAdding(true)}>
             <UserPlus aria-hidden />
             Add person
