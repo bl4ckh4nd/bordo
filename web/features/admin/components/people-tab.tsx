@@ -331,11 +331,8 @@ export function PeopleTab({ hidden }: { hidden?: boolean }) {
           />
           <span className="flex-1 text-meta text-muted-foreground tabular-nums max-md:order-last max-md:basis-full">
             {stats.data &&
-              [
-                count(stats.data.totalUsers, "person", "people"),
-                count(stats.data.totalNotes, "note"),
-                count(stats.data.totalTags, "tag"),
-              ].join(" · ")}
+              // The footer already counts people.
+              `${count(stats.data.totalNotes, "note")} · ${count(stats.data.totalTags, "tag")}`}
           </span>
           <Button onClick={() => setAdding(true)}>
             <UserPlus aria-hidden />
