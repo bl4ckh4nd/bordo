@@ -30,7 +30,7 @@ export default function AppError({
 
   const details = () =>
     [
-      `Anchor ${import.meta.env.VITE_APP_VERSION}`,
+      `Bordo ${import.meta.env.VITE_APP_VERSION}`,
       `Error ${id}`,
       window.location.pathname,
       new Date().toLocaleString("en-US", {

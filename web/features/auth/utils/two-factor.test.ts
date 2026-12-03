@@ -262,7 +262,7 @@ describe("recovery codes", () => {
   it("writes the codes to a file one per line", () => {
     const text = recoveryCodesFile(["k7m29-xqpa3", "h3vd4-8nepq"]);
     expect(text).toContain("k7m29-xqpa3\nh3vd4-8nepq\n");
-    expect(text.startsWith("Anchor recovery codes")).toBe(true);
+    expect(text.startsWith("Bordo recovery codes")).toBe(true);
   });
 });
 
