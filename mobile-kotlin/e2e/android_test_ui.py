@@ -95,9 +95,13 @@ def settings_action(label):
     """Open Settings from the account menu, scroll to label and choose it."""
     account_action('Settings')
     for _ in range(6):
-        if any(label in (n.get('text'), n.get('content-desc')) for n in nodes()):
+        shown = nodes()
+        if any(label in (n.get('text'), n.get('content-desc')) for n in shown):
             break
-        shell('input', 'swipe', '140', '1210', '140', '420', '380')
+        # Swipe within the current screen, whatever size the test set with wm size.
+        _, _, width, height = map(int, re.findall(r'\d+', shown[0].get('bounds')))
+        shell('input', 'swipe', str(width // 3), str(height * 4 // 5),
+              str(width // 3), str(height * 3 // 10), '380')
     click(label)
 
 

@@ -182,6 +182,11 @@ function AccountApiTokenSection({ userId }: { userId: string }) {
                 Anyone with this token can read your notes. If it leaks,
                 regenerate it.
               </FieldDescription>
+              {freshToken && (
+                <FieldDescription>
+                  Copy the token now. Bordo shows it only once.
+                </FieldDescription>
+              )}
             </>
           ) : (
             <RowText

@@ -68,6 +68,15 @@ export function SingleSignOn({ isHidden = false }: { isHidden?: boolean }) {
   }>({});
   const [copied, setCopied] = React.useState(false);
   const [editing, setEditing] = React.useState(false);
+  // Folding swaps the form for one line, so focus moves to what replaces it.
+  const focusNext = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    const target =
+      focusNext.current && document.getElementById(focusNext.current);
+    if (!target) return;
+    focusNext.current = null;
+    target.focus();
+  });
   React.useEffect(() => setForm(saved), [saved]);
   React.useEffect(() => {
     if (!copied) return;
@@ -96,6 +105,8 @@ export function SingleSignOn({ isHidden = false }: { isHidden?: boolean }) {
       queryClient.setQueryData(adminKeys.oidc, updated);
       queryClient.invalidateQueries({ queryKey: ["oidc-config"] });
       setEditing(false);
+      if (updated.enabled && updated.issuerUrl && updated.clientId)
+        focusNext.current = "oidc-edit";
       toast.success("Single sign-on settings saved");
     },
     onError: (_, dto) =>
@@ -208,7 +219,11 @@ export function SingleSignOn({ isHidden = false }: { isHidden?: boolean }) {
               variant="secondary"
               size="sm"
               aria-label="Edit single sign-on"
-              onClick={() => setEditing(true)}
+              id="oidc-edit"
+              onClick={() => {
+                focusNext.current = "oidc-provider";
+                setEditing(true);
+              }}
             >
               Edit
             </Button>
@@ -218,7 +233,7 @@ export function SingleSignOn({ isHidden = false }: { isHidden?: boolean }) {
           <>
             <Row className="grid gap-3.5">
               <div className="grid grid-cols-2 items-start gap-3.5 max-md:grid-cols-1">
-                <Field label="Provider name">
+                <Field label="Provider name" id="oidc-provider">
                   <Input
                     value={form.providerName}
                     readOnly={locked}

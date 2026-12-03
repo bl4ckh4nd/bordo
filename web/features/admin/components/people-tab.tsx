@@ -328,8 +328,12 @@ export function PeopleTab({ hidden }: { hidden?: boolean }) {
           />
           <span className="flex-1 text-meta text-muted-foreground tabular-nums max-md:order-last max-md:basis-full">
             {stats.data &&
-              // The footer already counts people.
-              `${plural(stats.data.totalNotes, "note")} · ${plural(stats.data.totalTags, "tag")}`}
+              // Instance totals; the table footer counts only what the search shows.
+              [
+                plural(stats.data.totalUsers, "person", "people"),
+                plural(stats.data.totalNotes, "note"),
+                plural(stats.data.totalTags, "tag"),
+              ].join(" · ")}
           </span>
           <Button onClick={() => setAdding(true)}>
             <UserPlus aria-hidden />
