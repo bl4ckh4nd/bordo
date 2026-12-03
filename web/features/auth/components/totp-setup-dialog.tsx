@@ -28,20 +28,6 @@ import {
   twoFactorFailure,
 } from "../utils/two-factor";
 
-function Step({ n, children }: { n: number; children: React.ReactNode }) {
-  return (
-    <p className="m-0 flex items-center gap-2.5 font-medium text-ui">
-      <span
-        aria-hidden
-        className="grid size-6 flex-none place-items-center rounded-full bg-primary font-bold text-note text-small"
-      >
-        {n}
-      </span>
-      {children}
-    </p>
-  );
-}
-
 /** Scannable whatever the theme: dark modules on a light tile. */
 function QrCode({ uri }: { uri: string }) {
   const [src, setSrc] = React.useState<string | null>(null);
@@ -155,7 +141,9 @@ export function TotpSetupDialog({
           </DialogHeader>
           {shown && (
             <DialogBody className="gap-4">
-              <Step n={1}>Scan this QR code with your authenticator app.</Step>
+              <p className="m-0 font-medium text-ui">
+                Scan this QR code with your authenticator app.
+              </p>
               <div className="flex items-center gap-4 max-md:flex-col max-md:items-stretch">
                 <QrCode uri={shown.otpauthUri} />
                 <div className="grid min-w-0 flex-1 gap-2">
@@ -194,7 +182,9 @@ export function TotpSetupDialog({
                   </span>
                 </div>
               </div>
-              <Step n={2}>Enter the 6-digit code the app shows.</Step>
+              <p className="m-0 font-medium text-ui">
+                Enter the 6-digit code the app shows.
+              </p>
               <OtpInput
                 ref={otp}
                 autoFocus

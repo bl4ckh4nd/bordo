@@ -1160,6 +1160,11 @@ internal fun AnchorApp(
                                 onSortChecklistItems = {
                                     noteLibraryPreferences = noteLibraryPreferences.copy(sortChecklistItems = it)
                                 },
+                                onTwoFactor = {
+                                    factorSettingsOpen = true
+                                    message = ""
+                                },
+                                onServerHeaders = { headersServer = activeSession.origin },
                                 onDelete = { deleteCurrentAccount(activeSession, it) },
                             )
                         }
@@ -1468,25 +1473,12 @@ internal fun AnchorApp(
                         )
                         if (accountMenu) AccountSheet(
                             accountName, accountDetail, avatarColor(activeSession.userId), activeSession.origin,
-                            appearance = appearance.takeIf { noteLibraryPreferencesReady },
-                            sync = sync,
                             enabled = !busy,
-                            onAppearance = { noteLibraryPreferences = noteLibraryPreferences.copy(theme = it) },
                             onSettings = {
                                 accountMenu = false
                                 accountSettingsOpen = true
                                 message = ""
                             },
-                            onTwoFactor = {
-                                accountMenu = false
-                                factorSettingsOpen = true
-                                message = ""
-                            },
-                            onServerHeaders = {
-                                accountMenu = false
-                                headersServer = activeSession.origin
-                            },
-                            onSync = { syncNow(activeSession) },
                             onSignOut = {
                                 accountMenu = false
                                 request({ "Could not sign out. Try again." }) {

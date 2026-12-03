@@ -36,21 +36,13 @@ function Coverage({
   const { covered, total } = settings.coverage;
   const required = settings.policy !== "optional";
   const percent = total ? Math.round((covered / total) * 100) : 0;
-  const missing = total - covered;
   return (
     <div className={`${cardClass} grid gap-3 p-4`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <b className="font-semibold text-ui">
-          {required
-            ? `${covered} of ${plural(total, "person", "people")} ${covered === 1 && total === 1 ? "is" : "are"} covered`
-            : `${covered} of ${plural(total, "person", "people")} ${total === 1 ? "has" : "have"} two-factor on`}
-        </b>
-        {required && missing > 0 && (
-          <span className="text-meta text-muted-foreground">
-            {missing} still {missing === 1 ? "needs" : "need"} to set it up
-          </span>
-        )}
-      </div>
+      <b className="font-semibold text-ui">
+        {required
+          ? `${covered} of ${plural(total, "person", "people")} ${covered === 1 && total === 1 ? "is" : "are"} covered`
+          : `${covered} of ${plural(total, "person", "people")} ${total === 1 ? "has" : "have"} two-factor on`}
+      </b>
       <div
         role="progressbar"
         aria-label="People with two-factor"

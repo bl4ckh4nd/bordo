@@ -182,9 +182,10 @@ platform's encrypted storage and attaches them to its API requests
 for that scheme, host and port. Browser-based sign-in uses the
 browser's own access to the server.
 
-The notes library also offers **Server headers** while signed in.
-Saving new values there resumes sync for the current account,
-including drafts queued while the proxy rejected the old values.
+While signed in, open **Server headers** under **Settings › Security**.
+It opens even while the proxy rejects requests. Saving new values there
+resumes sync for the current account, including drafts queued while the
+proxy rejected the old values.
 
 ## Upgrade from Flutter
 

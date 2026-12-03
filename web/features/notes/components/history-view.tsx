@@ -247,7 +247,6 @@ export function HistoryView(props: HistoryViewProps) {
   const comparedEntry = comparedId
     ? entries.find((e) => e.id === comparedId)
     : null;
-  const backLabel = isPhone ? "Back to the version list" : "Back to the note";
 
   const versionView = (
     <div className="hs-paper">
@@ -393,14 +392,14 @@ export function HistoryView(props: HistoryViewProps) {
     >
       <div ref={mainRef} className="hs-main scrollbar-slim">
         <div className="hs-top">
-          <Tip label={backLabel}>
-            <IconButton
-              label={backLabel}
-              onClick={() => (isPhoneWidth() ? showList() : props.onClose())}
-            >
-              <ArrowLeft />
-            </IconButton>
-          </Tip>
+          {/* On wider screens the version list stays open beside this, with its own close button. */}
+          {isPhone && (
+            <Tip label="Back to the version list">
+              <IconButton label="Back to the version list" onClick={showList}>
+                <ArrowLeft />
+              </IconButton>
+            </Tip>
+          )}
           <div ref={versionNameRef} className="hs-what" tabIndex={-1}>
             <b>
               {revision && entry ? revisionDayTime(entry) : "Current version"}

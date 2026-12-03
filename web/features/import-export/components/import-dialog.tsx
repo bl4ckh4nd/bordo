@@ -103,17 +103,23 @@ export function ImportDialog({ open, onOpenChange }: ImportDialogProps) {
                 <div className="grid flex-1 leading-[1.35]">
                   <b className="truncate font-semibold text-ui">{name}</b>
                   <small className="text-muted-foreground text-small">
-                    {parsed.formatLabel}
+                    {[
+                      parsed.formatLabel,
+                      ...(
+                        [
+                          [parsed.notes.length, "note"],
+                          [importer.previewTagCount, "tag"],
+                          [parsed.attachmentCount, "attachment"],
+                        ] as const
+                      )
+                        .filter(([count]) => count)
+                        .map(([count, word]) => plural(count, word)),
+                    ].join(" · ")}
                   </small>
                 </div>
                 <Button variant="quiet" size="sm" onClick={importer.reset}>
                   Change
                 </Button>
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                <Stat count={parsed.notes.length} one="note" />
-                <Stat count={importer.previewTagCount} one="tag" />
-                <Stat count={parsed.attachmentCount} one="attachment" />
               </div>
               {isTruncated && (
                 <FieldDescription>
@@ -147,19 +153,11 @@ export function ImportDialog({ open, onOpenChange }: ImportDialogProps) {
 
           {step === "running" && (
             <div className="grid gap-2">
-              <div className="flex justify-between font-medium text-control tabular-nums">
-                <span>
-                  {progress?.phase === "attachments"
-                    ? `Uploading attachments ${progress.done} of ${progress.total}`
-                    : `Importing notes ${progress?.done ?? 0} of ${progress?.total ?? parsed?.notes.length ?? 0}`}
-                </span>
-                <span>
-                  {progress?.total
-                    ? Math.round((progress.done / progress.total) * 100)
-                    : 0}
-                  %
-                </span>
-              </div>
+              <span className="font-medium text-control tabular-nums">
+                {progress?.phase === "attachments"
+                  ? `Uploading attachments ${progress.done} of ${progress.total}`
+                  : `Importing notes ${progress?.done ?? 0} of ${progress?.total ?? parsed?.notes.length ?? 0}`}
+              </span>
               <div
                 role="progressbar"
                 aria-label="Import"
@@ -331,17 +329,6 @@ function DropArea({
   );
 }
 
-function Stat({ count, one }: { count: number; one: string }) {
-  return (
-    <div className="grid gap-0.5 rounded-xl px-3.5 py-3 shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--border)_70%,transparent)]">
-      <b className="text-page tabular-nums">{count}</b>
-      <span className="text-muted-foreground text-small">
-        {count === 1 ? one : `${one}s`}
-      </span>
-    </div>
-  );
-}
-
 function CheckRow({
   checked,
   onChange,
@@ -427,7 +414,7 @@ function Report({ report }: { report: ImportReport }) {
           <CircleAlert aria-hidden className="text-muted-foreground" />
         )}
         {imported || report.skipped
-          ? `${plural(imported, "note")} imported${issueCount ? `, ${issueCount} need${issueCount === 1 ? "s" : ""} attention` : ""}`
+          ? `${plural(imported, "note")} imported`
           : "Nothing was imported"}
       </div>
       {pills.length > 1 && (

@@ -55,6 +55,8 @@ internal fun AccountSettings(
     onNoteTextSize: (NoteTextSize) -> Unit,
     sortChecklistItems: Boolean,
     onSortChecklistItems: (Boolean) -> Unit,
+    onTwoFactor: () -> Unit,
+    onServerHeaders: () -> Unit,
     onDelete: suspend (String?) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -129,6 +131,11 @@ internal fun AccountSettings(
         AccountOptions("Text size", NoteTextSize.entries, noteTextSize, appearance != null, NoteTextSize::label, onNoteTextSize)
         AccountSwitch("Move checked items to the bottom", sortChecklistItems, appearance != null, onSortChecklistItems)
         AccountSwitch("Start new notes in the body", startNewNotesInBody, appearance != null, onStartNewNotesInBody)
+    }
+    // Above the profile so the server headers stay reachable while the server rejects requests.
+    AccountSection("Security") {
+        MenuRow("Two-factor authentication", onTwoFactor, icon = AnchorIcons.ShieldCheck, chevron = true)
+        MenuRow("Server headers", onServerHeaders, icon = AnchorIcons.Server, chevron = true)
     }
     if (!deletionOpen && message.isNotEmpty()) {
         AnchorBanner(message, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, tone = BannerTone.Info)

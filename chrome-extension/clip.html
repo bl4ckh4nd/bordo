@@ -40,7 +40,6 @@
       <div id="panel-intro" hidden>
         <h1>Collect clips</h1>
         <p class="muted">Right-click a page to add clips to this note.</p>
-        <button class="quiet" id="add-page">Add current page</button>
       </div>
       <p id="restrict" class="notice" hidden>Chrome limits what Bordo can read on this page. You can still write a note or add a link.</p>
       <p id="partial" class="notice" hidden>Saving has started. Retry to finish uploading the note and its attachments.</p>
@@ -51,6 +50,7 @@
         <textarea id="text" aria-label="Note text" placeholder="Add your own words…" maxlength="50000" rows="2"></textarea>
         <div id="images" class="stack"></div>
         <div class="composer-tools">
+          <button type="button" class="quiet" id="add-page" hidden>＋ Current page</button>
           <button type="button" class="quiet" id="clip-article">Clip article</button>
           <button type="button" class="quiet" id="attach">＋ Image</button>
           <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>

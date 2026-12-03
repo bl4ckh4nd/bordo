@@ -19,8 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.padding
@@ -129,17 +127,14 @@ internal fun NoteTags(
                         Checkbox(selected, onCheckedChange = null, enabled = !busy && assigned != null)
                         Text(tag.name)
                     }
-                    TextButton(
-                        enabled = !busy,
-                        modifier = Modifier.semantics { contentDescription = "Edit ${tag.name}" },
+                    AnchorIconButton(
+                        AnchorIcons.Pencil, "Edit ${tag.name}", enabled = !busy,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         onClick = {
                             editing = tag
                             rename = tag.name
                         },
-                    ) {
-                        Text("Edit", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Icon(AnchorIcons.ChevronRight, null, Modifier.padding(start = 2.dp).size(14.dp))
-                    }
+                    )
                 }
             }
         }

@@ -82,22 +82,27 @@ function requested(iso: string) {
   return `Requested ${format(date, "MMM d")}`;
 }
 
-/** What a person has for a second step, as badges. */
-function TwoFactorBadges({
+/** How a person signs in and what they have for a second step, as badges. */
+function SignInBadges({
   kind,
   hasPassword,
+  viaProvider,
   providerName,
 }: {
   kind?: TwoFactorKind;
   hasPassword?: boolean;
+  viaProvider: boolean;
   providerName: string;
 }) {
-  // Their provider handles it.
-  if (hasPassword === false) return <Badge>{providerName}</Badge>;
-  if (!kind) return null;
-  if (kind === "none") return <Badge tone="warn">No 2FA</Badge>;
+  const provider = (viaProvider || hasPassword === false) && (
+    <Badge>{providerName}</Badge>
+  );
+  // Without a password, their provider handles the second step.
+  if (hasPassword === false || !kind) return provider;
   return (
     <>
+      {provider}
+      {kind === "none" && <Badge tone="warn">No 2FA</Badge>}
       {(kind === "totp" || kind === "both") && <Badge tone="ok">2FA</Badge>}
       {(kind === "passkey" || kind === "both") && (
         <Badge tone="ok">Passkey</Badge>
@@ -329,7 +334,6 @@ export function PeopleTab({ hidden }: { hidden?: boolean }) {
               <tr>
                 <TableHead>Person</TableHead>
                 <TableHead>Role</TableHead>
-                <TableHead>Signs in with</TableHead>
                 <TableHead className="text-right">Notes</TableHead>
                 <TableHead className="text-right">Tags</TableHead>
                 <TableHead>Joined</TableHead>
@@ -348,23 +352,19 @@ export function PeopleTab({ hidden }: { hidden?: boolean }) {
                     </TableCell>
                     <TableCell>
                       <span className="flex flex-wrap items-center gap-1.5">
-                        {user.isAdmin ? (
+                        {user.isAdmin && (
                           <Badge tone="ink">
                             <ShieldCheck aria-hidden />
                             Admin
                           </Badge>
-                        ) : (
-                          <span className="text-muted-foreground">Member</span>
                         )}
-                        <TwoFactorBadges
+                        <SignInBadges
                           kind={user.twoFactor}
                           hasPassword={user.hasPassword}
+                          viaProvider={user.authMethod === "oidc"}
                           providerName={providerName}
                         />
                       </span>
-                    </TableCell>
-                    <TableCell dim>
-                      {user.authMethod === "oidc" ? providerName : "Password"}
                     </TableCell>
                     <TableCell numeric>{user._count?.notes ?? 0}</TableCell>
                     <TableCell numeric>{user._count?.tags ?? 0}</TableCell>

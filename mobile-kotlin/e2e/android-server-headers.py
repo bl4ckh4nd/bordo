@@ -10,7 +10,7 @@ from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from android_test_ui import account_action, adb, center, click, find, shell, sync_notes, type_in
+from android_test_ui import adb, center, click, find, nodes, settings_action, shell, sync_notes, type_in
 
 upstream, artifact = sys.argv[1:]
 app = "com.zhfahim.anchor.compose"
@@ -176,10 +176,15 @@ try:
     click("Save note")
     find("Pending notes")
     assert all(row["title"] != draft_title for row in notes())
-    account_action("Server headers")
+    settings_action("Server headers")
     type_in(1, new_value)
     shell("input", "keyevent", "4")
     click("Save headers")
+    # The dialog ignores Back while it saves; leave Settings only once it has closed.
+    deadline = time.monotonic() + 15
+    while any(node.get("text") == "Save headers" for node in nodes()):
+        assert time.monotonic() < deadline, "Server headers dialog did not close"
+    shell("input", "keyevent", "4")
     find("New note")
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:

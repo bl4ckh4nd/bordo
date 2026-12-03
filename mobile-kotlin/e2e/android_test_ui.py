@@ -91,6 +91,16 @@ def account_action(label):
     click(label)
 
 
+def settings_action(label):
+    """Open Settings from the account menu, scroll to label and choose it."""
+    account_action('Settings')
+    for _ in range(6):
+        if any(label in (n.get('text'), n.get('content-desc')) for n in nodes()):
+            break
+        shell('input', 'swipe', '140', '1210', '140', '420', '380')
+    click(label)
+
+
 def choose_layout(mode):
     click('View options')
     click(mode)
