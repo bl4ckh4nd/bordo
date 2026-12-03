@@ -6,7 +6,7 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-from android_test_ui import adb, click, find, shell, type_in
+from android_test_ui import adb, click, find, nodes, open_folder, shell, type_in
 
 port, artifact = sys.argv[1:]
 result = Path(artifact)
@@ -57,6 +57,9 @@ token = api('auth/register', {'name': 'Checklist fixture', 'email': email, 'pass
 reuse, remove, clear = 'Checklist to reset', 'Checklist to shorten', 'Checklist all checked'
 ids = {title: api('notes', {'title': title, 'content': json.dumps(delta)}, token)['id']
        for title, delta in ((reuse, base), (remove, base), (clear, all_checked))}
+tag = api('tags', {'name': 'Checklist fixtures'}, token)['id']
+tagged = 'Tagged checklist fixture'
+api('notes', {'title': tagged, 'tagIds': [tag]}, token)
 
 
 def command(label):
@@ -86,6 +89,12 @@ try:
     shell('input', 'keyevent', '4')
     click('Sign in')
 
+    find(tagged)
+    open_folder('Untagged')
+    find(reuse)
+    assert tagged not in {node.get('text') for node in nodes()}
+    open_folder('Notes')
+
     click(reuse)
     command('Uncheck all')
     save_and_compare(reuse, unchecked)
@@ -99,10 +108,16 @@ try:
     save_and_compare(remove, deleted)
 
     click(clear)
+    command('Remove current item')
+    find('Undo checklist change')
+    assert not any('Clear me' in (node.get('text') or '') for node in nodes())
+    click('Undo checklist change')
+    assert any('Clear me' in (node.get('text') or '') for node in nodes())
     command('Delete checked items')
     save_and_compare(clear, empty_checklist)
     result.write_text(json.dumps({'resetAllCheckedItems': True, 'undoRestoredCheckedItems': True,
                                   'deleteOutdentedSurvivingChildren': True, 'quillLinksAndEmbedsRetained': True,
-                                  'allCheckedLeftOneOpenItem': True}, indent=2) + '\n')
+                                  'allCheckedLeftOneOpenItem': True, 'singleItemRemovedWithUndo': True,
+                                  'untaggedNotesExcludedTaggedFixtures': True}, indent=2) + '\n')
 finally:
     adb('reverse', '--remove', tunnel)

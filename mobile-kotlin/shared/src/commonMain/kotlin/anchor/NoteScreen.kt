@@ -488,15 +488,17 @@ internal fun NoteEditorToolbar(
 
     if (state.checklistMenuOpen) {
         val hasChecked = current.blocks.any { it.isChecked }
+        val offset = state.field.selection.start
+        val currentItem = state.field.selection.collapsed && current.blocks.any {
+            it.isChecklist && offset in it.start..it.end
+        }
         AnchorSheet(onDismiss = { state.checklistMenuOpen = false }, title = "Checklist") {
             MenuRow("Uncheck all", icon = AnchorIcons.RotateCcw, enabled = hasChecked,
                 onClick = { state.applyChecklist(EditableDelta::uncheckAll) })
             MenuRow("Delete checked items", icon = AnchorIcons.Trash2, danger = true, enabled = hasChecked,
                 onClick = { state.applyChecklist(EditableDelta::deleteCheckedItems) })
-            if (!hasChecked) Text(
-                "Both are unavailable when nothing is checked.",
-                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant,
-            )
+            MenuRow("Remove current item", icon = AnchorIcons.Trash2, danger = true, enabled = currentItem,
+                onClick = { state.applyChecklist { it.deleteChecklistItem(offset) } })
         }
     }
 

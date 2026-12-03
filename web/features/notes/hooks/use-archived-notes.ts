@@ -10,7 +10,11 @@ import { QUERY_PARAM } from "../url-with-query";
 
 const NO_NOTES: Note[] = [];
 
-export function useArchivedNotes(tagId: string | null, notes: Note[]) {
+export function useArchivedNotes(
+  tagId: string | null,
+  notes: Note[],
+  untagged = false,
+) {
   const queryClient = useQueryClient();
   const isSearchInUrl = useSearchParams().has(QUERY_PARAM);
   const [isSearchUsed, setIsSearchUsed] = React.useState(isSearchInUrl);
@@ -20,8 +24,13 @@ export function useArchivedNotes(tagId: string | null, notes: Note[]) {
   });
   const all = query.data ?? NO_NOTES;
   const tagged = React.useMemo(
-    () => (tagId ? all.filter((note) => note.tagIds?.includes(tagId)) : all),
-    [all, tagId],
+    () =>
+      untagged
+        ? all.filter((note) => !note.tagIds?.length)
+        : tagId
+          ? all.filter((note) => note.tagIds?.includes(tagId))
+          : all,
+    [all, tagId, untagged],
   );
   const isOpenSaved = usePreferencesStore(
     (s) => !!tagId && s.notes.openArchivedTagIds.includes(tagId),

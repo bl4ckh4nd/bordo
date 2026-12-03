@@ -27,8 +27,14 @@ export function draggedNoteIds(
 }
 
 /** The search goes along, so the note can show its matches. */
-export function noteHref(id: string, tagId: string | null, query = "") {
+export function noteHref(
+  id: string,
+  tagId: string | null,
+  query = "",
+  untagged = false,
+) {
   const params = [
+    untagged && "untagged=1",
     tagId && `tagId=${encodeURIComponent(tagId)}`,
     query.trim() && `${QUERY_PARAM}=${encodeURIComponent(query)}`,
   ].filter(Boolean);

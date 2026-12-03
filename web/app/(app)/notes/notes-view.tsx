@@ -5,6 +5,7 @@ import {
   Archive,
   ArchiveRestore,
   Hash,
+  Palette,
   Pin,
   PinOff,
   Plus,
@@ -22,6 +23,11 @@ import {
   LoadFailedRow,
   LoadFailedState,
 } from "@/components/ui/empty-state";
+import {
+  Popover,
+  PopoverAnchor,
+  PopoverContent,
+} from "@/components/ui/popover";
 import { SelectionBar } from "@/components/ui/selection-bar";
 import { toast } from "@/components/ui/toast";
 import { Tip } from "@/components/ui/tooltip";
@@ -37,6 +43,7 @@ import {
   unarchiveNote,
 } from "@/features/notes/api";
 import { type DropTarget, noteHref } from "@/features/notes/columns";
+import { BackgroundPicker } from "@/features/notes/components/background-picker";
 import { BulkTagPicker } from "@/features/notes/components/bulk-tag-picker";
 import { FirstRunTour } from "@/features/notes/components/first-run-tour";
 import {
@@ -116,9 +123,11 @@ const openNoteId = (pathname: string) => {
  */
 export function NotesView({
   tagId,
+  untagged = false,
   openNote,
 }: {
   tagId: string | null;
+  untagged?: boolean;
   openNote?: React.ReactNode;
 }) {
   const userId = useAuthStore((state) => state.user?.id);
@@ -128,12 +137,17 @@ export function NotesView({
   const openId = isColumns ? openNoteId(pathname) : null;
   const listHref = tagId
     ? `/notes?tagId=${encodeURIComponent(tagId)}`
-    : "/notes";
+    : untagged
+      ? "/notes?untagged=1"
+      : "/notes";
   const searchParams = useSearchParams();
   const refresh = useRefreshNotes();
   const tagMap = useTagMap();
   const tag = tagId ? tagMap.get(tagId) : undefined;
   const [tagAnchor, setTagAnchor] = React.useState<HTMLElement | null>(null);
+  const [backgroundAnchor, setBackgroundAnchor] =
+    React.useState<HTMLElement | null>(null);
+  const [backgroundDraft, setBackgroundDraft] = React.useState<string | null>();
   const [sharingNote, setSharingNote] = React.useState<Note | null>(null);
   const [confirmRemove, setConfirmRemove] = React.useState<{
     ids: string[];
@@ -144,22 +158,52 @@ export function NotesView({
     queryKey: ["notes", tagId],
     queryFn: () => getNotes({ tagId: tagId || undefined }),
   });
-  const notes = data ?? NO_NOTES;
+  const notes = React.useMemo(
+    () =>
+      untagged
+        ? (data ?? NO_NOTES).filter((note) => !note.tagIds?.length)
+        : (data ?? NO_NOTES),
+    [data, untagged],
+  );
   const loadFailed = isError && !data;
 
-  const archived = useArchivedNotes(tagId, notes);
+  const archived = useArchivedNotes(tagId, notes, untagged);
   const list = useNoteList(notes, {
     pinnedFirst: true,
     archived: archived.listOptions,
   });
   const { visible, pinned, others, chosen } = list;
-  const ordering = useNoteReorder({ list, notes, tagId });
+  const ordering = useNoteReorder({ list, notes, tagId, enabled: !untagged });
   const isArchiveLoading = list.hasArchived && archived.query.isLoading;
   const archiveFailed =
     list.hasArchived && archived.query.isError && !archived.query.data;
 
   const allPinned = chosen.length > 0 && chosen.every((n) => n.isPinned);
   const allArchived = chosen.length > 0 && chosen.every((n) => n.isArchived);
+
+  const editable = chosen.filter((note) => note.permission !== "viewer");
+  const saveBackground = useMutation({
+    mutationFn: async (background: string | null) => {
+      let saved = 0;
+      await eachLimited(editable, async (note) => {
+        const result = await saveNote(note.id, {
+          background,
+          baseVersion: note.version,
+        }).catch(() => null);
+        if (result?.status === "saved") saved += 1;
+      });
+      return { saved, failed: editable.length - saved };
+    },
+    onSuccess: ({ saved, failed }) => {
+      refresh();
+      setBackgroundAnchor(null);
+      if (failed)
+        toast.error(
+          `${plural(saved, "note")} updated. Couldn’t update ${plural(failed, "note")}.`,
+        );
+      else toast.success(`Background updated on ${plural(saved, "note")}`);
+    },
+  });
 
   const noteAction = useMutation({
     mutationFn: async ({
@@ -359,14 +403,14 @@ export function NotesView({
       </Tip>
     </div>
   ) : (
-    <PageTitle count={count}>Notes</PageTitle>
+    <PageTitle count={count}>{untagged ? "Untagged" : "Notes"}</PageTitle>
   );
 
   const removeCount = confirmRemove?.ids.length ?? 0;
   const removeSharedCount = confirmRemove?.sharedCount ?? 0;
   const page = (
     <AppPage
-      scrollKey={`notes:${tagId ?? ""}`}
+      scrollKey={`notes:${untagged ? "untagged" : (tagId ?? "")}`}
       title={title}
       actions={
         !noNotes &&
@@ -383,6 +427,7 @@ export function NotesView({
       {userId &&
         pathname === "/notes" &&
         !tagId &&
+        !untagged &&
         !loadFailed &&
         !isLoading &&
         !searchParams.has("search") &&
@@ -413,11 +458,12 @@ export function NotesView({
         ) : (
           <EmptyState
             illustration="notes"
-            title="No notes yet"
+            title={untagged ? "No untagged notes" : "No notes yet"}
             action={newNoteButton}
           >
-            Create a note, or import your notes from Google Keep or Markdown in
-            Settings.
+            {untagged
+              ? "Notes without tags appear here."
+              : "Create a note, or import your notes from Google Keep or Markdown in Settings."}
           </EmptyState>
         ))}
       {noResults && <NoSearchResults list={list} />}
@@ -429,7 +475,9 @@ export function NotesView({
           picked={list.picked}
           onPick={onPick}
           onShare={setSharingNote}
-          noteHref={(id) => noteHref(id, isColumns ? tagId : null, list.query)}
+          noteHref={(id) =>
+            noteHref(id, isColumns ? tagId : null, list.query, untagged)
+          }
           openId={openId}
           onDropOut={isColumns ? dropNotes : undefined}
           reorder={ordering.reorder}
@@ -516,6 +564,19 @@ export function NotesView({
           onClick: (button) =>
             setTagAnchor((current) => (current ? null : button)),
         },
+        ...(editable.length
+          ? [
+              {
+                key: "background",
+                label: "Background",
+                icon: <Palette aria-hidden />,
+                onClick: (button: HTMLButtonElement) => {
+                  setBackgroundDraft(undefined);
+                  setBackgroundAnchor(button);
+                },
+              },
+            ]
+          : []),
         allPinned
           ? {
               key: "unpin",
@@ -615,6 +676,37 @@ export function NotesView({
         }
       />
 
+      <Popover
+        open={!!backgroundAnchor && list.picking}
+        onOpenChange={(open) => !open && setBackgroundAnchor(null)}
+      >
+        <PopoverAnchor virtualRef={{ current: backgroundAnchor }} />
+        <PopoverContent side="top" className="p-0">
+          <BackgroundPicker
+            value={backgroundDraft}
+            onChange={setBackgroundDraft}
+          />
+          <div className="flex items-center justify-end gap-2 px-4 pb-4">
+            {editable.length < chosen.length && (
+              <span className="text-meta text-muted-foreground">
+                Read-only notes are skipped.
+              </span>
+            )}
+            <Button
+              type="button"
+              disabled={
+                backgroundDraft === undefined || saveBackground.isPending
+              }
+              onClick={() => {
+                if (backgroundDraft !== undefined)
+                  saveBackground.mutate(backgroundDraft);
+              }}
+            >
+              Apply background
+            </Button>
+          </div>
+        </PopoverContent>
+      </Popover>
       <BulkTagPicker
         anchor={tagAnchor}
         notes={chosen}

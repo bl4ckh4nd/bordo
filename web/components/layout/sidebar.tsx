@@ -17,6 +17,7 @@ import {
   Settings,
   ShieldCheck,
   Sun,
+  Tag as TagIcon,
   Trash2,
 } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -75,6 +76,7 @@ interface SidebarProps {
 
 const PAGES = [
   { href: "/notes", label: "Notes", icon: NotebookPen },
+  { href: "/notes?untagged=1", label: "Untagged", icon: TagIcon },
   { href: "/archive", label: "Archive", icon: Archive },
   { href: "/trash", label: "Trash", icon: Trash2 },
 ] as const;
@@ -187,7 +189,9 @@ export function Sidebar({
   const currentRow =
     pathname === "/notes" && tagId
       ? `tag:${tagId}`
-      : (PAGES.find((p) => pathname === p.href)?.href ?? "");
+      : pathname === "/notes" && searchParams.has("untagged")
+        ? "/notes?untagged=1"
+        : (PAGES.find((p) => pathname === p.href)?.href ?? "");
 
   const cachedTag = (id: string) =>
     queryClient.getQueryData<Tag[]>(["tags"])?.find((t) => t.id === id);

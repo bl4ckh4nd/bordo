@@ -124,6 +124,8 @@ private fun DrawerRow(
 internal enum class SyncState { Synced, Syncing, Offline }
 
 /** The web sidebar: new note, folders, tags, sync state and the account. */
+internal const val UNTAGGED_FILTER = "untagged"
+
 @Composable
 internal fun LibraryDrawer(
     folder: NoteFolder,
@@ -155,6 +157,10 @@ internal fun LibraryDrawer(
                     current = folder == item && tagFilter == null, onClick = { onFolder(item) },
                 )
             }
+            DrawerRow(
+                "Untagged", AnchorIcons.Hash, null, current = tagFilter == UNTAGGED_FILTER,
+                onClick = { onTag(UNTAGGED_FILTER) },
+            )
             if (tags.isNotEmpty()) {
                 SectionLabel("Tags", Modifier.padding(start = 12.dp, top = 14.dp))
                 for (tag in tags) {

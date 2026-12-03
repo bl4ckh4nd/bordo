@@ -44,7 +44,7 @@ function AdminPageContent() {
       title={<PageTitle>Admin</PageTitle>}
       actions={
         <span className="text-meta text-muted-foreground tabular-nums">
-          Anchor {import.meta.env.VITE_APP_VERSION}
+          Bordo {import.meta.env.VITE_APP_VERSION}
         </span>
       }
       scrollKey="admin"

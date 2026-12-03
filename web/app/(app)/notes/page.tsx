@@ -6,7 +6,9 @@ import { useSearchParams } from "@/lib/app-router";
 import { NotesView } from "./notes-view";
 
 export default function NotesPage() {
-  const tagId = useSearchParams().get("tagId");
+  const search = useSearchParams();
+  const tagId = search.get("tagId");
+  const untagged = !tagId && search.has("untagged");
   const isColumns = useColumns();
   // In columns the layout shows the list; this page is the empty side.
   if (isColumns)
@@ -15,5 +17,11 @@ export default function NotesPage() {
         Pick a note from the list, or press N to start a new one.
       </EmptyState>
     );
-  return <NotesView key={tagId ?? ""} tagId={tagId} />;
+  return (
+    <NotesView
+      key={untagged ? "untagged" : (tagId ?? "")}
+      tagId={tagId}
+      untagged={untagged}
+    />
+  );
 }

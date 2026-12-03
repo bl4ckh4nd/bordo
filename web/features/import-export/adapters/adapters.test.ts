@@ -530,3 +530,34 @@ describe("detectFormat", () => {
     await expect(detectFormat(picked([file]))).rejects.toThrow();
   });
 });
+
+it("imports Notesnook metadata without adding the frontmatter to the note", async () => {
+  const input = [
+    "---",
+    'title: "Test Note"',
+    "created_at: 15-01-2025 09:30 AM",
+    "updated_at: 20-10-2026 06:45 PM",
+    "pinned: true",
+    "archived: true",
+    'color: "green"',
+    'tags: "Migration Test, QA Notes"',
+    "---",
+    "",
+    "[example](https://example.com/my_note)",
+  ].join("\n");
+  const parsed = await markdownAdapter.parse(
+    markdownZip({ "test-note.md": input }),
+  );
+  expect(parsed.notes[0]).toMatchObject({
+    title: "Test Note",
+    isPinned: true,
+    isArchived: true,
+    tagNames: ["Migration Test", "QA Notes"],
+    createdAt: new Date(2025, 0, 15, 9, 30).toISOString(),
+    updatedAt: new Date(2026, 9, 20, 18, 45).toISOString(),
+  });
+  expect(parsed.notes[0].background).toBeTruthy();
+  expect(JSON.stringify(parsed.notes[0].contentDelta)).not.toContain(
+    "created_at",
+  );
+});
