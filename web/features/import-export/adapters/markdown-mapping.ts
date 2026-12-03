@@ -714,6 +714,8 @@ export type AttachmentRef = {
 const IMAGE_REF = /!\[([^\]]*)\]\(([^)]*)\)/g;
 const LINK_REF = /(^|[^!])\[([^\]]*)\]\(([^)]*)\)/g;
 const EMBED_REF = /!?\[\[([^\]]+)\]\]/g;
+// Notesnook and other editors write pictures as HTML.
+const HTML_IMAGE_REF = /<img\b[^>]*?\bsrc\s*=\s*(["'])(.*?)\1[^>]*>/gi;
 
 function cleanTarget(target: string): string {
   let value = target.trim().replace(/\s+["'(].*$/, "");
@@ -800,6 +802,19 @@ export function findAttachmentRefs(text: string): AttachmentRef[] {
           kind: "link",
           line: index,
           column,
+        });
+      }
+    }
+    for (const match of line.matchAll(HTML_IMAGE_REF)) {
+      const target = cleanTarget(match[2]);
+      if (isLocalTarget(target) && outsideCode(match.index)) {
+        refs.push({
+          raw: match[0],
+          target,
+          label: /\balt\s*=\s*(["'])(.*?)\1/i.exec(match[0])?.[2] ?? "",
+          kind: "image",
+          line: index,
+          column: match.index,
         });
       }
     }

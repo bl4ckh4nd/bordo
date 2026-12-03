@@ -38,14 +38,16 @@ export function useNoteReorder({
   list,
   notes,
   tagId,
+  enabled = true,
 }: {
   list: NoteList;
   notes: Note[];
   tagId: string | null;
+  enabled?: boolean;
 }) {
   const queryClient = useQueryClient();
   const [announcement, setAnnouncement] = React.useState("");
-  const isEnabled = !list.isSearching && !list.picking;
+  const isEnabled = enabled && !list.isSearching && !list.picking;
 
   // A tag view places notes among all of them, so it keeps the full list near.
   useQuery({

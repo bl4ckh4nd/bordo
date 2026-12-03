@@ -362,6 +362,32 @@ CONTAINER_ENGINE=podman ANCHOR_CONVEX_API_PORT=3986 ANCHOR_CONVEX_SITE_PORT=3987
   bash convex-backend/e2e/self-hosted-contracts.sh --native-command node e2e/restore-current.mjs
 ```
 
+### Schedule self-hosted backups
+
+Install `pnpm`, Python 3 and `flock` on the Linux backup host. Give the
+account running the backup a private destination directory (mode `700`)
+and a private Convex CLI env file for the source deployment. Install the
+locked dependencies from `convex-backend/` before scheduling the command.
+
+Run once by hand to confirm the location and permissions:
+
+```sh
+bash /path/to/bordo/docker/backup-convex.sh /path/to/private/source-cli.env /path/to/private/bordo-backups 14
+```
+
+For example, run it nightly at 03:15 with the same account's crontab.
+Set its `PATH` to include your Node and pnpm installation.
+
+```cron
+15 3 * * * bash /path/to/bordo/docker/backup-convex.sh /path/to/private/source-cli.env /path/to/private/bordo-backups 14
+```
+
+Each completed export includes file storage. The command tests the ZIP before
+publishing it and retains the newest 14 snapshots by default. A failed export
+leaves earlier snapshots in place. Copy completed snapshots and the separate
+deployment configuration to protected off-host storage. Use the restore
+instructions above to verify a scheduled snapshot on a fresh deployment.
+
 ## Fresh local cutover database
 
 For a fresh database alongside the rehearsal stack, create

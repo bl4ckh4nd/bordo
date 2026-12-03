@@ -142,6 +142,7 @@ function render() {
 	if (screen !== "editor" || !draft) return;
 	$("restrict").hidden = !draft.restricted;
 	$("partial").hidden = !draft.saveTarget;
+	$("clip-article").disabled = working || Boolean(draft.saveTarget);
 	$("finish-without-images").hidden =
 		!draft.saveTarget || !draft.images.length || working || !errorText;
 	$("fallback").hidden = !draft.imageFallback || Boolean(draft.saveTarget);
@@ -361,6 +362,7 @@ for (const id of ["title", "text"])
 	$(id).oninput = () =>
 		message("edit", { field: id, value: $(id).value }).catch(error);
 $("add-page").onclick = () => perform("capture");
+$("clip-article").onclick = () => perform("article", {}, { busy: true });
 $("attach").onclick = () => $("file").click();
 $("file").onchange = async () => {
 	const [file] = $("file").files;

@@ -250,10 +250,15 @@ internal class EditableDelta private constructor(
         it.end to JsonObject(it.attributes.orEmpty() + ("list" to checkNotNull(BlockFormat.Checklist.value)))
     })
 
-    fun deleteCheckedItems(): EditableDelta {
+    fun deleteCheckedItems(): EditableDelta = deleteChecklistItems { it.isChecked }
+
+    fun deleteChecklistItem(offset: Int): EditableDelta =
+        deleteChecklistItems { it.isChecklist && offset in it.start..it.end }
+
+    private fun deleteChecklistItems(remove: (DeltaBlock) -> Boolean): EditableDelta {
         // An encoded final newline already terminates the last stored line.
         val lines = if (text.endsWith('\n') && terminalAttributes == null) blocks.dropLast(1) else blocks
-        val removed = lines.filter { it.isChecked }
+        val removed = lines.filter(remove)
         if (removed.isEmpty()) return this
         if (removed.size == lines.size) return EditableDelta(root, emptyList(), null.withBlock(BlockFormat.Checklist))
 
@@ -266,8 +271,8 @@ internal class EditableDelta private constructor(
                 }
                 while (ancestors.lastOrNull()?.let { it.indent >= line.indent } == true)
                     ancestors.removeAt(ancestors.lastIndex)
-                val indent = line.indent - ancestors.count { it.isChecked }
-                if (!line.isChecked && indent != line.indent) {
+                val indent = line.indent - ancestors.count(remove)
+                if (!remove(line) && indent != line.indent) {
                     val fields = line.attributes.orEmpty() - "indent"
                     put(line.end, JsonObject(if (indent == 0) fields else fields + ("indent" to JsonPrimitive(indent))))
                 }
@@ -302,7 +307,7 @@ internal class EditableDelta private constructor(
                 offset = end
             }
         }
-        return EditableDelta(root, kept, formatted.terminalAttributes.takeUnless { lines.last().isChecked })
+        return EditableDelta(root, kept, formatted.terminalAttributes.takeUnless { remove(lines.last()) })
     }
 
     fun listIndentChanges(start: Int, end: Int, direction: Int): Map<Int, JsonObject?> = buildMap {

@@ -17,6 +17,7 @@ import {
   Settings,
   ShieldCheck,
   Sun,
+  Tag as TagIcon,
   Trash2,
 } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -75,14 +76,17 @@ interface SidebarProps {
 
 const PAGES = [
   { href: "/notes", label: "Notes", icon: NotebookPen },
+  { href: "/notes?untagged=1", label: "Untagged", icon: TagIcon },
   { href: "/archive", label: "Archive", icon: Archive },
   { href: "/trash", label: "Trash", icon: Trash2 },
 ] as const;
 
-export function newNoteHref(pathname: string, tagId?: string | null) {
-  return pathname === "/notes" && tagId
-    ? `/notes/new?tagId=${encodeURIComponent(tagId)}`
-    : "/notes/new";
+/** A note made from a filtered list stays in that list. */
+export function newNoteHref(pathname: string, search: URLSearchParams) {
+  const tagId = search.get("tagId");
+  if (pathname !== "/notes") return "/notes/new";
+  if (tagId) return `/notes/new?tagId=${encodeURIComponent(tagId)}`;
+  return search.has("untagged") ? "/notes/new?untagged=1" : "/notes/new";
 }
 
 // 11.5px puts each icon at the center of the folded rail.
@@ -187,7 +191,9 @@ export function Sidebar({
   const currentRow =
     pathname === "/notes" && tagId
       ? `tag:${tagId}`
-      : (PAGES.find((p) => pathname === p.href)?.href ?? "");
+      : pathname === "/notes" && searchParams.has("untagged")
+        ? "/notes?untagged=1"
+        : (PAGES.find((p) => pathname === p.href)?.href ?? "");
 
   const cachedTag = (id: string) =>
     queryClient.getQueryData<Tag[]>(["tags"])?.find((t) => t.id === id);
@@ -321,7 +327,7 @@ export function Sidebar({
 
       <Tip label="New note (N)" side="right" isDisabled={!isNarrow} isFocusOnly>
         <Link
-          href={newNoteHref(pathname, tagId)}
+          href={newNoteHref(pathname, searchParams)}
           onClick={(e) => {
             rememberNewNoteButton(e.currentTarget);
             stopPeeking();

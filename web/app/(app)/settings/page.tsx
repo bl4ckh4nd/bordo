@@ -48,34 +48,20 @@ export default function SettingsPage() {
             </Row>
             <Row>
               <RowText
-                title="Phone apps"
-                text="Anchor for Android and iPhone, synced with this server."
+                title="Mobile apps"
+                text="Build Bordo for Android and iOS."
               />
-              <div className="flex flex-wrap gap-2">
-                <ExternalLink href="https://play.google.com/store/apps/details?id=com.zhfahim.anchor">
-                  Google Play
-                </ExternalLink>
-                <ExternalLink href="https://github.com/ZhFahim/anchor/releases/latest">
-                  APK
-                </ExternalLink>
-                <ExternalLink href="https://testflight.apple.com/join/5982frnz">
-                  TestFlight
-                </ExternalLink>
-              </div>
+              <ExternalLink href="https://github.com/bl4ckh4nd/bordo/tree/main/mobile-kotlin#readme">
+                Build instructions
+              </ExternalLink>
             </Row>
             <Row>
               <RowText
                 title="Source code"
                 text="Releases, bug reports and feature requests."
               />
-              <ExternalLink href="https://github.com/ZhFahim/anchor">
+              <ExternalLink href="https://github.com/bl4ckh4nd/bordo">
                 GitHub
-              </ExternalLink>
-            </Row>
-            <Row>
-              <RowText title="Community" text="Questions and help." />
-              <ExternalLink href="https://discord.gg/sAfqjy8EYK">
-                Discord
               </ExternalLink>
             </Row>
           </Section>

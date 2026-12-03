@@ -530,3 +530,68 @@ describe("detectFormat", () => {
     await expect(detectFormat(picked([file]))).rejects.toThrow();
   });
 });
+
+it("imports Notesnook metadata without adding the frontmatter to the note", async () => {
+  const input = [
+    "---",
+    'title: "Test Note"',
+    "created_at: 15-01-2025 09:30 AM",
+    "updated_at: 20-10-2026 06:45 PM",
+    "pinned: true",
+    "archived: true",
+    'color: "green"',
+    'tags: "Migration Test, QA Notes"',
+    "---",
+    "",
+    "[example](https://example.com/my_note)",
+  ].join("\n");
+  const parsed = await markdownAdapter.parse(
+    markdownZip({ "test-note.md": input }),
+  );
+  expect(parsed.notes[0]).toMatchObject({
+    title: "Test Note",
+    isPinned: true,
+    isArchived: true,
+    tagNames: ["Migration Test", "QA Notes"],
+    createdAt: new Date(2025, 0, 15, 9, 30).toISOString(),
+    updatedAt: new Date(2026, 9, 20, 18, 45).toISOString(),
+  });
+  expect(parsed.notes[0].background).toBeTruthy();
+  expect(JSON.stringify(parsed.notes[0].contentDelta)).not.toContain(
+    "created_at",
+  );
+});
+
+it("imports pictures that Notesnook links with an HTML img tag", async () => {
+  const input = [
+    "---",
+    'title: "Trip"',
+    "created_at: 15-01-2025 09:30 AM",
+    "---",
+    "",
+    '<img src="attachments/photo.png" alt="Beach" width="300">',
+  ].join("\n");
+  const parsed = await markdownAdapter.parse(
+    markdownZip({
+      "trip.md": input,
+      "attachments/photo.png": new Uint8Array([1, 2, 3]),
+    }),
+  );
+  expect(parsed.notes[0].attachments).toHaveLength(1);
+  expect(JSON.stringify(parsed.notes[0].contentDelta)).not.toContain("<img");
+});
+
+it("keeps frontmatter that has fields Notesnook does not write", async () => {
+  const input = [
+    "---",
+    'title: "Plan"',
+    "created_at: 15-01-2025 09:30 AM",
+    "project: Apollo",
+    "---",
+    "",
+    "Body",
+  ].join("\n");
+  const parsed = await markdownAdapter.parse(markdownZip({ "plan.md": input }));
+  expect(parsed.notes[0].title).toBe("plan");
+  expect(JSON.stringify(parsed.notes[0].contentDelta)).toContain("Apollo");
+});

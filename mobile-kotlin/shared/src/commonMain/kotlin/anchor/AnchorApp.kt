@@ -1068,7 +1068,7 @@ internal fun AnchorApp(
         val tagNames = remember(assignments) { assignments.groupBy({ it.noteId }, { it.name }) }
         val filter = tagFilterId
         LaunchedEffect(filter, tags) {
-            if (filter != null && tags != null && tags.none { it.id == filter }) tagFilterId = null
+            if (filter != null && filter != UNTAGGED_FILTER && tags != null && tags.none { it.id == filter }) tagFilterId = null
         }
         val visible = if (!libraryShown) emptyList() else if (term.isEmpty() && filter == null) {
             remember(cachedNotes, folder) { cachedNotes.filter { it.folder == folder } }
@@ -1078,9 +1078,13 @@ internal fun AnchorApp(
             key(searchFolder, term, notes, assignments, filter) {
                 val result by produceState<List<CachedNote>?>(null) {
                     value = withContext(Dispatchers.Default) {
-                        val scope = if (filter == null) notes else {
-                            val ids = assignments.filter { it.tagId == filter }.mapTo(mutableSetOf()) { it.noteId }
-                            notes.filter { it.id in ids }
+                        val scope = when (filter) {
+                            null -> notes
+                            UNTAGGED_FILTER -> notes.filter { it.id !in tagNames }
+                            else -> {
+                                val ids = assignments.filter { it.tagId == filter }.mapTo(mutableSetOf()) { it.noteId }
+                                notes.filter { it.id in ids }
+                            }
                         }
                         searchNotes(scope, searchFolder, term, if (term.isEmpty()) emptyMap() else tagNames)
                             .sortedBy { it.folder }
@@ -1257,7 +1261,7 @@ internal fun AnchorApp(
                                         }
                                     } else {
                                         AnchorTopBar(
-                                            tags?.firstOrNull { it.id == filter }?.name ?: folder.name,
+                                            if (filter == UNTAGGED_FILTER) "Untagged" else tags?.firstOrNull { it.id == filter }?.name ?: folder.name,
                                             count = visible?.size,
                                             navigation = if (wide) null else {
                                                 { AnchorIconButton(AnchorIcons.Menu, "Open menu", { scope.launch { drawerState.open() } }) }
@@ -1329,6 +1333,7 @@ internal fun AnchorApp(
                                                 } else item(key = "empty", span = StaggeredGridItemSpan.FullLine) {
                                                     when {
                                                         term.isNotEmpty() -> EmptyState(AnchorIcons.Search, "No matching notes", "Try another word or check the spelling.")
+                                                        filter == UNTAGGED_FILTER -> EmptyState(AnchorIcons.Hash, "No untagged notes", "Notes without tags appear here.")
                                                         filter != null -> EmptyState(AnchorIcons.Hash, "No notes with this tag", "Add the tag to a note from its menu.")
                                                         folder == NoteFolder.Archive -> EmptyState(AnchorIcons.Archive, "Archive is empty", "Archived notes stay here, out of your list.")
                                                         folder == NoteFolder.Trash -> EmptyState(AnchorIcons.Trash2, "Trash is empty", "Notes you delete stay here until you empty the trash.")

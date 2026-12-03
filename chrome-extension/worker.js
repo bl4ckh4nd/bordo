@@ -274,6 +274,44 @@ function addImage(draft, file, name) {
 	return true;
 }
 
+function addQuote(draft, value, url) {
+	const remaining = 250000 - draft.quotes.reduce((sum, quote) => sum + quote.text.length, 0);
+	if (draft.quotes.length >= 30 || remaining <= 0) return;
+	const text = value?.trim().slice(0, Math.min(50000, remaining));
+	if (text && !draft.quotes.some((quote) => quote.text === text && quote.url === url)) {
+		draft.quotes.push({ id: crypto.randomUUID(), text, url });
+	}
+}
+
+function readArticle() {
+	const ignored = "nav, aside, footer, form, dialog, script, style, [hidden], [aria-hidden=true], [role=navigation]";
+	const blocks = "h1,h2,h3,h4,h5,h6,p,li,pre,blockquote";
+	let preferred = [];
+	let longest = 0;
+	// A page's own <article> beats a <main> that also holds teasers and comments.
+	for (const selector of ["article", "main, [role=main]"]) {
+		for (const container of document.querySelectorAll(selector)) {
+			if (container.closest(ignored)) continue;
+			const lines = [];
+			let length = 0;
+			for (const block of container.querySelectorAll(blocks)) {
+				if (block.closest(ignored) || block.parentElement?.closest(blocks) || block.getClientRects().length === 0) continue;
+				const text = block.innerText.trim().slice(0, 50000 - length);
+				if (!text) continue;
+				lines.push(text);
+				length += text.length + 1;
+				if (length >= 50000) break;
+			}
+			if (length > longest) {
+				preferred = lines;
+				longest = length;
+			}
+		}
+		if (longest) break;
+	}
+	return { text: preferred.join("\n"), url: location.href, title: document.title };
+}
+
 async function capture(draft, tab, info = {}) {
 	if (draft.saveTarget)
 		throw new Error("Finish saving this note before adding more clips.");
@@ -302,17 +340,7 @@ async function capture(draft, tab, info = {}) {
 		if (results) selection = results[0]?.result;
 		else draft.restricted = true;
 	}
-	if (selection?.trim() && draft.quotes.length < 30) {
-		const remaining =
-			250000 - draft.quotes.reduce((sum, quote) => sum + quote.text.length, 0);
-		const text = selection.trim().slice(0, Math.min(50000, remaining));
-		if (
-			text &&
-			!draft.quotes.some((quote) => quote.text === text && quote.url === url)
-		) {
-			draft.quotes.push({ id: crypto.randomUUID(), text, url });
-		}
-	}
+	addQuote(draft, selection, url);
 	if (info.srcUrl && tab?.id !== undefined) {
 		let found;
 		const src = webUrl(info.srcUrl);
@@ -555,6 +583,32 @@ async function handle(message) {
 			});
 			await chrome.storage.local.remove("saved");
 			return capture(draft, tab, { menuItemId: "page" });
+		}
+		case "article": {
+			if (draft.saveTarget) break;
+			const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+			// Without activeTab or host access Chrome hides the URL and blocks the script.
+			const blocked = "Bordo can’t read this tab yet. Click the Bordo toolbar icon on it, then try again.";
+			if (tab?.id === undefined) throw new Error("Open a web article in the active tab first.");
+			if (tab.url === undefined) throw new Error(blocked);
+			if (!webUrl(tab.url)) throw new Error("Open a web article in the active tab first.");
+			const results = await chrome.scripting.executeScript({
+				target: { tabId: tab.id },
+				func: readArticle,
+			}).catch(() => {
+				throw new Error(blocked);
+			});
+			const article = results?.[0]?.result;
+			const url = webUrl(article?.url);
+			if (!url || !article.text)
+				throw new Error("No article text could be read. Select text or save the page link instead.");
+			const previous = draft.quotes.length;
+			addQuote(draft, article.text, url);
+			if (draft.quotes.length === previous && !draft.quotes.some((quote) => quote.text === article.text && quote.url === url))
+				throw new Error("There’s no room for another article in this draft.");
+			addSource(draft, url, article.title);
+			if (!draft.title) draft.title = article.title.slice(0, 200);
+			return saveDraft(draft);
 		}
 		case "save":
 			return saveNote();

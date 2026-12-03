@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 const cliEnv = process.env.ANCHOR_TEST_CONVEX_ENV;
 assert.ok(cliEnv, "Run inside the disposable native Convex fixture");
@@ -92,7 +92,14 @@ async function download(path, id, token, bytes) {
 }
 
 function backup(path) {
-	cli(["export", "--include-file-storage", "--path", path]);
+	const directory = join(dirname(path), "scheduled");
+	const output = execFileSync("bash", ["../docker/backup-convex.sh", cliEnv, directory, "1"], {
+		encoding: "utf8",
+		timeout: 60_000,
+	});
+	const snapshot = output.trimEnd().split("\n").at(-1);
+	assert.equal(readdirSync(directory).filter((file) => file.endsWith(".zip")).length, 1);
+	copyFileSync(snapshot, path);
 	return hash(readFileSync(path));
 }
 

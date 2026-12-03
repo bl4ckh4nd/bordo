@@ -24,3 +24,8 @@ If a connection drops during import, use **Try again** in the open dialog.
 Review any attachment errors before closing the dialog. Importing the
 ZIP again with **Skip notes that already exist** skips the entire
 matching note, including its attachments.
+
+For Notesnook, export Markdown with frontmatter and import the ZIP in the
+same settings section. Bordo reads the title, tags, archive and pin flags,
+and matches supported colors to its palette. Exported timestamps without
+a timezone are read in the importing browser’s local timezone.

@@ -49,7 +49,7 @@ Search notes and filter by tag:
 - **Android and iOS.** [Build the mobile app](mobile-kotlin/README.md).
   The mobile clients use Kotlin and Compose Multiplatform.
 - **Chrome.** [Load the Bordo extension](#bordo-for-chrome) to save a page,
-  selected text or an image from the browser.
+  selected text, an article or an image from the browser.
 - **Existing libraries.** [Import a personal ZIP backup](docs/backups.md) or
   [migrate an entire self-hosted server](docs/hosting.md#import-notes-and-accounts-into-convex).
 
@@ -62,8 +62,9 @@ Enter your server address and choose **Continue** to confirm the connection
 in Bordo. If your server version predates browser pairing, use **Connect
 with an API token** and a token from your Bordo account settings.
 
-Open the popup to capture the current page. Use the right-click menu for
-selected text or images, or open the side panel to collect multiple clips
+Open the popup to capture the current page or choose **Clip article** for
+the main text. Use the right-click menu for selected text or images, or
+open the side panel to collect multiple clips
 in one note. Before saving, review the draft, choose a tag and check the
 destination server shown beside **Save note**.
 

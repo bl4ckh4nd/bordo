@@ -13,6 +13,7 @@ import {
   markdownToDelta,
   stripTitleHeading,
 } from "./markdown-mapping";
+import { notesnookMetadata } from "./notesnook";
 import type { ImportAdapter } from "./types";
 import type { ZipArchive } from "./zip";
 
@@ -243,8 +244,9 @@ export const markdownAdapter: ImportAdapter = {
         continue;
       }
 
+      const metadata = notesnookMetadata(raw);
       const extracted = extractAttachments(
-        stripTitleHeading(raw, stem),
+        stripTitleHeading(metadata?.body ?? raw, metadata?.title ?? stem),
         dirOf(path),
         zip,
       );
@@ -268,33 +270,37 @@ export const markdownAdapter: ImportAdapter = {
 
       notes.push({
         ref: `markdown:${path}`,
-        title: /^untitled$/i.test(stem) ? "" : stem,
+        title: metadata?.title ?? (/^untitled$/i.test(stem) ? "" : stem),
         contentDelta,
-        isPinned: false,
-        isArchived,
+        isPinned: metadata?.isPinned ?? false,
+        isArchived: metadata?.isArchived || isArchived,
         isTrashed: false,
-        background: null,
-        tagNames: [],
+        background: metadata?.background ?? null,
+        tagNames: metadata?.tagNames ?? [],
+        createdAt: metadata?.createdAt,
+        updatedAt: metadata?.updatedAt,
         folderTags: segments,
         attachments: extracted.attachments,
       });
     }
 
-    const tagNames = [
-      ...new Set(notes.flatMap((note) => note.folderTags ?? [])),
-    ];
+    const folderTags = notes.flatMap((note) => note.folderTags ?? []);
+    const tagNames = new Set([
+      ...folderTags,
+      ...notes.flatMap((note) => note.tagNames),
+    ]);
 
     return {
       formatId: "markdown",
       formatLabel: this.label,
       notes,
-      tags: tagNames.map((name) => ({ name, color: null })),
+      tags: Array.from(tagNames).map((name) => ({ name, color: null })),
       attachmentCount: notes.reduce(
         (sum, note) => sum + note.attachments.length,
         0,
       ),
       skipped,
-      hasFolders: tagNames.length > 0,
+      hasFolders: folderTags.length > 0,
     } satisfies ParsedImport;
   },
 };

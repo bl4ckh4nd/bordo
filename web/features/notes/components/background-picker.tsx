@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 type Background = { id: string | null; name: string; kind?: string };
 
 interface BackgroundPickerProps {
-  value: string | null;
+  value: string | null | undefined;
   onChange: (background: string | null) => void;
   /** false when the pointer leaves. */
   onPreview?: (background: string | null | false) => void;
@@ -72,7 +72,7 @@ function Section({
   label: string;
   chosen: string;
   items: readonly Background[];
-  value: string | null;
+  value: string | null | undefined;
   onChange: (id: string | null) => void;
   onPreview?: (id: string | null | false) => void;
   color?: boolean;
