@@ -89,6 +89,12 @@ export function TotpSetupDialog({
   const shown = useLastShown(setup, !!setup);
   const [code, setCode] = React.useState("");
   const [failure, setFailure] = React.useState<TwoFactorFailure | null>(null);
+  const [keyShown, setKeyShown] = React.useState(false);
+  const copyKey = React.useRef<HTMLButtonElement>(null);
+  // The key replaces the “Can’t scan?” button, so focus moves to it.
+  React.useEffect(() => {
+    if (keyShown) copyKey.current?.focus();
+  }, [keyShown]);
   const otp = React.useRef<OtpInputHandle>(null);
 
   const confirm = useMutation({
@@ -109,6 +115,7 @@ export function TotpSetupDialog({
     if (!setupKey) return;
     setCode("");
     setFailure(null);
+    setKeyShown(false);
     resetConfirm();
   }, [setupKey, resetConfirm]);
   React.useEffect(() => {
@@ -147,30 +154,43 @@ export function TotpSetupDialog({
               <div className="flex items-center gap-4 max-md:flex-col max-md:items-stretch">
                 <QrCode uri={shown.otpauthUri} />
                 <div className="grid min-w-0 flex-1 gap-2">
-                  <span className="text-meta text-muted-foreground">
-                    Can’t scan? Enter this key instead:
-                  </span>
-                  <div className="flex min-w-0 items-start gap-2 rounded-field bg-[color-mix(in_srgb,var(--foreground)_3%,var(--card))] px-3 py-2 shadow-[inset_0_0_0_1px_var(--border)]">
-                    <code
-                      data-testid="setup-key"
-                      className="min-w-0 flex-1 select-all break-words font-mono text-meta leading-6 tracking-[.01em]"
-                    >
-                      {groupSecret(shown.secret)}
-                    </code>
+                  {keyShown ? (
+                    <>
+                      <span className="text-meta text-muted-foreground">
+                        Enter this key instead:
+                      </span>
+                      <div className="flex min-w-0 items-start gap-2 rounded-field bg-[color-mix(in_srgb,var(--foreground)_3%,var(--card))] px-3 py-2 shadow-[inset_0_0_0_1px_var(--border)]">
+                        <code
+                          data-testid="setup-key"
+                          className="min-w-0 flex-1 select-all break-words font-mono text-meta leading-6 tracking-[.01em]"
+                        >
+                          {groupSecret(shown.secret)}
+                        </code>
+                        <button
+                          type="button"
+                          ref={copyKey}
+                          aria-label="Copy key"
+                          onClick={() =>
+                            copyText(shown.secret).then(
+                              () => toast.success("Key copied"),
+                              () => toast.error("Couldn’t copy the key"),
+                            )
+                          }
+                          className="-mr-1.5 mt-px grid size-7 flex-none cursor-pointer place-items-center rounded-sm border-0 bg-transparent text-muted-foreground hover:bg-foreground/6 hover:text-foreground [&_svg]:size-4"
+                        >
+                          <Copy aria-hidden />
+                        </button>
+                      </div>
+                    </>
+                  ) : (
                     <button
                       type="button"
-                      aria-label="Copy key"
-                      onClick={() =>
-                        copyText(shown.secret).then(
-                          () => toast.success("Key copied"),
-                          () => toast.error("Couldn’t copy the key"),
-                        )
-                      }
-                      className="-mr-1.5 mt-px grid size-7 flex-none cursor-pointer place-items-center rounded-sm border-0 bg-transparent text-muted-foreground hover:bg-foreground/6 hover:text-foreground [&_svg]:size-4"
+                      onClick={() => setKeyShown(true)}
+                      className="cursor-pointer justify-self-start border-0 bg-transparent p-0 font-semibold text-accent-ink text-meta underline decoration-current/35 underline-offset-3 hover:decoration-current"
                     >
-                      <Copy aria-hidden />
+                      Can’t scan?
                     </button>
-                  </div>
+                  )}
                   <span className="text-meta text-muted-foreground">
                     On this phone?{" "}
                     <a

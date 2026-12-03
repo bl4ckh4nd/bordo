@@ -64,6 +64,7 @@ internal fun AccountSettings(
     var name by remember { mutableStateOf("") }
     var currentPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
+    var passwordOpen by remember { mutableStateOf(false) }
     var deletionOpen by remember { mutableStateOf(false) }
     var deletionPassword by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -186,7 +187,11 @@ internal fun AccountSettings(
             }
         }, enabled = !busy && name.isNotBlank() && name.trim() != current.name)
     }
-    if (current.hasPassword) {
+    if (current.hasPassword && !passwordOpen) {
+        AccountSection("Password") {
+            AnchorButton("Change password", { passwordOpen = true }, tone = ButtonTone.Secondary, small = true, enabled = !busy)
+        }
+    } else if (current.hasPassword) {
         AccountSection("Password") {
             AnchorField(
                 currentPassword, { currentPassword = it }, "Current password", field, icon = AnchorIcons.Lock,
@@ -204,9 +209,15 @@ internal fun AccountSettings(
                     api.changePassword(session, currentPassword, newPassword)
                     currentPassword = ""
                     newPassword = ""
+                    passwordOpen = false
                     message = "Password changed."
                 }
             }, enabled = !busy && currentPassword.isNotEmpty() && newPassword.length >= 8)
+            AnchorButton("Cancel", {
+                currentPassword = ""
+                newPassword = ""
+                passwordOpen = false
+            }, tone = ButtonTone.Ghost, small = true, enabled = !busy)
         }
     } else {
         AccountSection("Password") {

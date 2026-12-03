@@ -194,6 +194,7 @@ def verify_profile():
     assert snapshot == {"name": "Renamed on Compose"}
     args.output.with_suffix(".png").write_bytes(adb("exec-out", "screencap", "-p"))
 
+    tap(find("Change password"))
     fill(2, "wrong")
     fill(3, replacement)
     hide_keyboard()

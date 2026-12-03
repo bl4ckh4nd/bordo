@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import {
   Row,
+  RowText,
   SectionHeader,
 } from "@/features/settings/components/settings-blocks";
 import { copyText } from "@/lib/clipboard";
@@ -66,6 +67,7 @@ export function SingleSignOn({ isHidden = false }: { isHidden?: boolean }) {
     client?: string;
   }>({});
   const [copied, setCopied] = React.useState(false);
+  const [editing, setEditing] = React.useState(false);
   React.useEffect(() => setForm(saved), [saved]);
   React.useEffect(() => {
     if (!copied) return;
@@ -93,6 +95,7 @@ export function SingleSignOn({ isHidden = false }: { isHidden?: boolean }) {
     onSuccess: (updated) => {
       queryClient.setQueryData(adminKeys.oidc, updated);
       queryClient.invalidateQueries({ queryKey: ["oidc-config"] });
+      setEditing(false);
       toast.success("Single sign-on settings saved");
     },
     onError: (_, dto) =>
@@ -125,6 +128,15 @@ export function SingleSignOn({ isHidden = false }: { isHidden?: boolean }) {
     setForm((prev) => (prev ? { ...prev, ...patch } : prev));
   const providerName = form.providerName.trim() || "your provider";
   const hasSecret = settings.hasClientSecret && !form.clearSecret;
+  // A working setup folds into one line; first setup, edits and errors stay open.
+  const folded =
+    settings.enabled &&
+    !!settings.issuerUrl &&
+    !!settings.clientId &&
+    !dirty &&
+    !editing &&
+    !errors.issuer &&
+    !errors.client;
 
   const submit = () => {
     const fieldErrors: typeof errors = {};
@@ -181,7 +193,28 @@ export function SingleSignOn({ isHidden = false }: { isHidden?: boolean }) {
             onCheckedChange={(enabled) => updateForm({ enabled })}
           />
         </Row>
-        {form.enabled && (
+        {folded && (
+          <Row>
+            <RowText
+              title={providerName}
+              text={[
+                issuerHost(settings.issuerUrl ?? ""),
+                settings.disableInternalAuth && "Password sign-in is off",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            />
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-label="Edit single sign-on"
+              onClick={() => setEditing(true)}
+            >
+              Edit
+            </Button>
+          </Row>
+        )}
+        {form.enabled && !folded && (
           <>
             <Row className="grid gap-3.5">
               <div className="grid grid-cols-2 items-start gap-3.5 max-md:grid-cols-1">
@@ -360,4 +393,12 @@ export function SingleSignOn({ isHidden = false }: { isHidden?: boolean }) {
       )}
     </section>
   );
+}
+
+function issuerHost(url: string) {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
 }
