@@ -1,6 +1,7 @@
 import { paginationOptsValidator, type UserIdentity } from "convex/server";
 import { type Infer, v } from "convex/values";
-import { internal } from "./_generated/api";
+import { MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
+import { components, internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import {
 	internalMutation,
@@ -312,22 +313,17 @@ export const updateProfile = internalMutation({
 	},
 });
 
+// Known accounts get their own bucket; unknown emails, OIDC and passkey starts share one.
+export const passwordAttempts = new RateLimiter(components.rateLimiter, {
+	account: { kind: "token bucket", rate: 12, period: MINUTE },
+	anonymous: { kind: "token bucket", rate: 40, period: MINUTE },
+});
+
 async function recordPasswordAttempt(ctx: MutationCtx, accountId?: string) {
-	const key = accountId ?? "";
-	const prior = await ctx.db
-		.query("passwordAttempts")
-		.withIndex("by_key", (q) => q.eq("key", key))
-		.unique();
-	const now = Date.now();
-	const currentWindow = prior && prior.resetAt > now;
-	if (currentWindow && prior.count >= (accountId ? 12 : 40)) return false;
-	const values = {
-		count: currentWindow ? prior.count + 1 : 1,
-		resetAt: currentWindow ? prior.resetAt : now + 60_000,
-	};
-	if (prior) await ctx.db.patch("passwordAttempts", prior._id, values);
-	else await ctx.db.insert("passwordAttempts", { key, ...values });
-	return true;
+	const { ok } = accountId
+		? await passwordAttempts.limit(ctx, "account", { key: accountId })
+		: await passwordAttempts.limit(ctx, "anonymous");
+	return ok;
 }
 
 export const attempt = internalMutation({

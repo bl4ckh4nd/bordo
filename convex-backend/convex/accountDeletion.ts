@@ -4,7 +4,7 @@ import { internal } from "./_generated/api";
 import type { Doc, Id, TableNames } from "./_generated/dataModel";
 import { internalMutation, type MutationCtx } from "./_generated/server";
 import { recordChange, recordNoteUpdate } from "./notes";
-import { accountFor } from "./sessions";
+import { accountFor, passwordAttempts } from "./sessions";
 
 const batch = 4;
 const phases = [
@@ -272,14 +272,9 @@ export const purge = internalMutation({
 						.take(batch),
 				);
 				break;
-			case "passwordAttempts": {
-				const attempt = await ctx.db
-					.query("passwordAttempts")
-					.withIndex("by_key", (q) => q.eq("key", userId))
-					.unique();
-				if (attempt) await ctx.db.delete("passwordAttempts", attempt._id);
+			case "passwordAttempts":
+				await passwordAttempts.reset(ctx, "account", { key: userId });
 				break;
-			}
 			case "feed":
 				repeat = await deleteRows(
 					ctx,
