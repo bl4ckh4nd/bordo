@@ -30,11 +30,7 @@ export interface NoteShare {
 }
 
 export type ReminderRecurrence =
-  | "none"
-  | "daily"
-  | "weekly"
-  | "monthly"
-  | "yearly";
+  "none" | "daily" | "weekly" | "monthly" | "yearly";
 
 export interface NoteReminder {
   remindAt: string;

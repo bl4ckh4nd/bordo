@@ -239,10 +239,7 @@ export function suggestPasskeyName(userAgent: string): string {
 }
 
 export type PasskeyCeremonyFailure =
-  | "cancelled"
-  | "already-registered"
-  | "unsupported"
-  | "other";
+  "cancelled" | "already-registered" | "unsupported" | "other";
 
 /** Why the browser's passkey prompt ended without a passkey. */
 export function passkeyCeremonyFailure(error: unknown): PasskeyCeremonyFailure {

@@ -2,9 +2,7 @@ import { QUERY_PARAM } from "./url-with-query";
 
 /** Where a note dragged out of the columns list can be dropped. */
 export type DropTarget =
-  | { kind: "tag"; tagId: string }
-  | { kind: "archive" }
-  | { kind: "trash" };
+  { kind: "tag"; tagId: string } | { kind: "archive" } | { kind: "trash" };
 
 /** Sidebar rows mark themselves with `data-note-drop`. */
 export const DROP_ATTRIBUTE = "data-note-drop";
