@@ -114,13 +114,12 @@ test("unknown emails and OIDC or passkey starts share 40 attempts a minute", asy
 test("a denied attempt does not use up a token", async () => {
 	const { attempts } = await setup();
 	expect(await attempts("", 40)).toEqual(allowed(40));
-	for (let index = 0; index < 100; index++) {
-		vi.advanceTimersByTime(1_000);
-		await attempts("", 1);
-	}
-	// 100 s of refill with denials in between still leaves the bucket usable.
-	vi.advanceTimersByTime(60_000);
-	expect(await attempts("", 1)).toEqual(["attempt"]);
+	expect(await attempts("", 100)).toEqual(Array(100).fill("rate-limit"));
+	// One token refills every 1.5 s; 100 denials must not have pushed it back.
+	vi.advanceTimersByTime(1_400);
+	expect(await attempts("", 1)).toEqual(["rate-limit"]);
+	vi.advanceTimersByTime(200);
+	expect(await attempts("", 2)).toEqual(["attempt", "rate-limit"]);
 });
 
 test("disabled native auth answers before any attempt is counted", async () => {
