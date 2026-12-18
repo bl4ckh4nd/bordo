@@ -1,5 +1,10 @@
 import { paginationOptsValidator, type UserIdentity } from "convex/server";
 import { ConvexError, type Infer, v } from "convex/values";
+import {
+	customCtx,
+	customMutation,
+	customQuery,
+} from "convex-helpers/server/customFunctions";
 import { generateNKeysBetween } from "fractional-indexing";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
@@ -46,6 +51,15 @@ export async function requireIdentity(ctx: QueryCtx | ActionCtx) {
 	if (!identity) throw new ConvexError("UNAUTHENTICATED");
 	return identity;
 }
+
+const sessionQuery = customQuery(
+	query,
+	customCtx(async (ctx) => ({ identity: await requireIdentity(ctx) })),
+);
+const sessionMutation = customMutation(
+	mutation,
+	customCtx(async (ctx) => ({ identity: await requireIdentity(ctx) })),
+);
 
 export function noteById(ctx: QueryCtx, id: string) {
 	return ctx.db
@@ -329,10 +343,9 @@ async function placeFor(
 	return { updated };
 }
 
-export const place = mutation({
+export const place = sessionMutation({
 	args: placeArgs,
-	handler: async (ctx, input) =>
-		placeFor(ctx, await requireIdentity(ctx), input),
+	handler: async (ctx, input) => placeFor(ctx, ctx.identity, input),
 });
 
 export const legacyPlace = internalMutation({
@@ -345,7 +358,7 @@ export const legacyPlace = internalMutation({
 
 const noteOrderGroup = v.array(v.object({ id: v.string(), position: v.union(v.string(), v.null()) }));
 
-export const moveNote = mutation({
+export const moveNote = sessionMutation({
 	args: {
 		notes: noteOrderGroup,
 		otherGroup: v.optional(noteOrderGroup),
@@ -353,7 +366,7 @@ export const moveNote = mutation({
 		step: v.number(),
 	},
 	handler: async (ctx, { notes, otherGroup = [], noteId, step }) => {
-		const identity = await requireIdentity(ctx);
+		const { identity } = ctx;
 		const { subject } = identity;
 		const from = notes.findIndex(({ id }) => id === noteId);
 		const to = from + step;
@@ -614,7 +627,7 @@ async function insertNote(
 	return { ...note, _id: id, _creationTime: now };
 }
 
-export const create = mutation({
+export const create = sessionMutation({
 	args: {
 		id: v.string(),
 		title: v.string(),
@@ -622,7 +635,7 @@ export const create = mutation({
 		background: v.optional(v.string()),
 	},
 	handler: async (ctx, args) => {
-		const identity = await requireIdentity(ctx);
+		const { identity } = ctx;
 		if (!noteUuid.test(args.id)) {
 			throw new ConvexError("INVALID_NOTE_ID");
 		}
@@ -646,10 +659,10 @@ export const create = mutation({
 	},
 });
 
-export const get = query({
+export const get = sessionQuery({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
-		const identity = await requireIdentity(ctx);
+		const { identity } = ctx;
 		const note = await noteById(ctx, id);
 		if (!note) return null;
 		const permission = await noteAccess(ctx, identity, note);
@@ -1370,14 +1383,14 @@ async function writeShare(
 	return { ...data, _id: id, _creationTime: now };
 }
 
-export const setShare = mutation({
+export const setShare = sessionMutation({
 	args: {
 		id: v.string(),
 		subject: v.string(),
 		permission: v.union(sharePermission, v.null()),
 	},
 	handler: async (ctx, { id, subject, permission }) => {
-		const identity = await requireIdentity(ctx);
+		const { identity } = ctx;
 		const note = await noteById(ctx, id);
 		if (
 			!note ||
@@ -1517,7 +1530,7 @@ export const legacyWriteShare = internalMutation({
 	},
 });
 
-export const update = mutation({
+export const update = sessionMutation({
 	args: {
 		id: v.string(),
 		baseVersion: v.number(),
@@ -1525,7 +1538,7 @@ export const update = mutation({
 		content: v.optional(v.union(v.string(), v.null())),
 	},
 	handler: async (ctx, { id, baseVersion, title, content }) => {
-		const identity = await requireIdentity(ctx);
+		const { identity } = ctx;
 		const note = await noteById(ctx, id);
 		const permission = note && (await noteAccess(ctx, identity, note));
 		if (!note || !permission) throw new ConvexError("NOTE_NOT_FOUND");
@@ -1569,7 +1582,7 @@ function revisionView({
 	};
 }
 
-export const history = query({
+export const history = sessionQuery({
 	args: {
 		id: v.string(),
 		cursor: v.optional(v.string()),
@@ -1577,7 +1590,7 @@ export const history = query({
 	},
 	handler: async (ctx, { id, cursor, limit = 50 }) => {
 		validateFeedLimit(limit);
-		const identity = await requireIdentity(ctx);
+		const { identity } = ctx;
 		const { note } = await writableHistory(ctx, id, identity);
 		const page = await ctx.db
 			.query("noteRevisions")
@@ -1591,10 +1604,10 @@ export const history = query({
 	},
 });
 
-export const revision = query({
+export const revision = sessionQuery({
 	args: { id: v.string(), revisionId: v.string() },
 	handler: async (ctx, { id, revisionId }) => {
-		const identity = await requireIdentity(ctx);
+		const { identity } = ctx;
 		const { note } = await writableHistory(ctx, id, identity);
 		return revisionView(await revisionForNote(ctx, note, revisionId));
 	},
@@ -1627,10 +1640,10 @@ async function findRevision(
 	return revision?.noteId === note._id ? revision : null;
 }
 
-export const restore = mutation({
+export const restore = sessionMutation({
 	args: { id: v.string(), revisionId: v.string() },
 	handler: async (ctx, { id, revisionId }) => {
-		const identity = await requireIdentity(ctx);
+		const { identity } = ctx;
 		const { note, permission } = await writableHistory(ctx, id, identity);
 		if (note.state === "trashed") throw new ConvexError("NOTE_NOT_ACTIVE");
 		const revision = await revisionForNote(ctx, note, revisionId);
@@ -2574,10 +2587,10 @@ async function deltaPage(
 	};
 }
 
-export const changes = query({
+export const changes = sessionQuery({
 	args: { after: v.optional(v.string()), limit: v.optional(v.number()) },
 	handler: async (ctx, { after = "0", limit = 50 }) => {
-		const identity = await requireIdentity(ctx);
+		const { identity } = ctx;
 		if (!validSequence.test(after))
 			throw new ConvexError("INVALID_FEED_CURSOR");
 		validateFeedLimit(limit);
@@ -2639,10 +2652,10 @@ export async function outboxScopeChanged(ctx: ActionCtx, request: Request) {
 		(!/^[0-9a-f]{64}$/.test(expected) || expected !== await ctx.runQuery(internal.notes.outboxScope));
 }
 
-export const syncPage = query({
+export const syncPage = sessionQuery({
 	args: syncPageArgs,
 	handler: async (ctx, args) =>
-		pullSyncPage(ctx, await requireIdentity(ctx), args, false),
+		pullSyncPage(ctx, ctx.identity, args, false),
 });
 
 export const legacySyncPage = internalQuery({

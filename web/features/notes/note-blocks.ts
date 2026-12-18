@@ -14,15 +14,7 @@ export interface InlineRun {
 }
 
 type BlockType =
-  | "p"
-  | "h1"
-  | "h2"
-  | "h3"
-  | "check"
-  | "bullet"
-  | "ordered"
-  | "quote"
-  | "code";
+  "p" | "h1" | "h2" | "h3" | "check" | "bullet" | "ordered" | "quote" | "code";
 
 export interface NoteBlock {
   type: BlockType;

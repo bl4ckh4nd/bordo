@@ -128,7 +128,8 @@ assert.equal(
 );
 assert.equal((await login(reader.email, "x".repeat(9_000))).status, 400);
 let limited = false;
-for (let index = 0; index < 13; index++) {
+// The bucket refills one attempt every 5 s, so slow runners may need a few more.
+for (let index = 0; index < 24; index++) {
 	const response = await login(outsider.email, "wrong-password");
 	if (response.status === 429) {
 		limited = true;

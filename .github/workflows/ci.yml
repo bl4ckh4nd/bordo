@@ -149,6 +149,7 @@ jobs:
           cache-dependency-path: convex-backend/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec tsc -p convex/tsconfig.json
+      - run: pnpm exec vitest run
       - name: Run contracts against self-hosted Convex
         run: bash e2e/self-hosted-contracts.sh 2>&1 | tee convex-contract.log
       - uses: actions/upload-artifact@v7

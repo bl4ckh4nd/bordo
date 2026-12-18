@@ -9,13 +9,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export type StateIllustrationKind =
-  | "missing"
-  | "note"
-  | "waiting"
-  | "closed"
-  | "callback"
-  | "down"
-  | "broken";
+  "missing" | "note" | "waiting" | "closed" | "callback" | "down" | "broken";
 
 function Glyph({
   icon: Icon,
