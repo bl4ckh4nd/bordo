@@ -147,11 +147,6 @@ export default defineSchema({
 		.index("by_digest", ["digest"])
 		.index("by_expires_at", ["expiresAt"])
 		.index("by_session", ["sessionId"]),
-	passwordAttempts: defineTable({
-		key: v.string(),
-		count: v.number(),
-		resetAt: v.number(),
-	}).index("by_key", ["key"]),
 	recoveryCodes: defineTable({
 		id: v.string(),
 		userId: v.string(),
